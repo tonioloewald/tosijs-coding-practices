@@ -750,6 +750,14 @@ release-doctor now checks it: a `dist-sizes.json` that records a `version` older
 the package's and the last `v*` tag WARNs as stale (a baseline with no `version` is only
 checked for existence). — seen in: tosijs-3d-ensemble (`bin/sizes.ts`, 36b896bd..a9c2e215)
 
+**A size in the CHANGELOG is a claim, so measure it at the cut, and measure a fresh dist.**
+tosijs-3d-ensemble's `[Unreleased]` said the game bundle was 15.68 kB gz; by the cut three
+later commits had made it 16.20, and only a review noticed. Write the size line AFTER the
+release build, from the build's own output, and have the record step refuse a `dist/` older
+than `src/` (otherwise it records the last build as the new baseline). A doctor check that
+compares every `kB gz` figure in `[Unreleased]` with the measurement would catch the drift
+mechanically. — seen in: tosijs-3d-ensemble `v0.9.0..4845fc3f` (0.10.0 review m1, m12)
+
 ## Limits move on purpose: raise with a reason, ratchet down when you can
 
 Owner, 2026-10-26: _"I'm happy to raise limits but not by accident."_ A

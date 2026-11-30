@@ -231,6 +231,21 @@ browser / IPC / framework bridge in a separate file.
   ballistics) — full scroll/layout/render choreography is impractical to unit-test, so don't try.
 — seen in: tosijs-3d, kith-email, tosijs-product, loewald-dot-com
 
+## A stand-in keeps the real object's guards, spelled as the real code spells them
+
+A fake that is simpler than the real object passes the tests the real object would fail.
+tosijs-3d-ensemble's animation-transport fake let `goToFrame` seek whatever its state, so a
+scrub that never reached a fresh group passed for a release; Babylon ignores `goToFrame`
+until the group has played. The fix then added the guard to the fake as `isStarted: false`
+and tested `isStarted === false`, and passed again, while the browser failed: Babylon never
+initialises `_isStarted`, so a group never played reads **`undefined`**. Two rules:
+
+- **Read the real implementation before writing the stand-in**, and copy its guards and its
+  initial state, not your idea of them (`grep` the field's assignments: if the constructor
+  never sets it, the stand-in must not either).
+- **One driven check against the real thing** for every behaviour a fake carries: the browser
+  run is what caught both of the above. — seen in: tosijs-3d-ensemble `v0.9.0..4845fc3f` (review M2)
+
 ## Keep test tiers separate; never mix runtimes
 
 Unit, integration, and browser/E2E tests have different runners and must not bleed together.
@@ -290,6 +305,14 @@ Integration and browser tests do **not** auto-start their dependency:
   dev server a developer happens to have running. Tests reference `baseURL`, never a hard-coded
   port. — seen in: tosijs-ui (Playwright config spins up its own server on 8799 with the haltija
   dev overlay off; a reused shared server would inject a DOM CI never sees)
+- **Turning the overlay off is an env var, and nothing sets it for you locally.** tosijs-ui's
+  dev server disables haltija only for `HALTIJA_DEV=0` (or `false`) or `CI=true`, and the
+  ecosystem runs browser lanes LOCALLY, so a project with `haltijaDev: true` gets a Playwright
+  server that joins whatever haltija is on 8700/8701 (another project's) or spawns one. Put
+  `HALTIJA_DEV=0` in the `webServer` command, and set `reuseExistingServer: false`
+  unconditionally (`!process.env.CI` reuses a stray server on every local run, and a release
+  attestation then records a server nobody built from this tree). — seen in: tosijs-3d-ensemble `v0.9.0..4845fc3f`
+  (0.10.0 review m4; tosijs-ui #4467 asks for a real test mode)
 - Emulator-backed tests run **compiled** code — rebuild (`cd functions && bun run build`) and
   restart the emulator after editing, or you're testing stale output. — seen in: loewald-dot-com
 - **A dedicated port must be dedicated across the whole ECOSYSTEM, not just within one repo.**

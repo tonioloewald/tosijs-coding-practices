@@ -874,6 +874,11 @@ obligations, which is why its reviews need more than the generic nine.
    default only one path sets is a finding; a check reading input that is parsed later is a
    finding; a refusal about the *caller's* argument on a path the implementation itself
    re-enters is a finding.
+   **Whatever else drives the same objects is a mode too:** a driver of shared runtime state
+   (an editor's animation transport, a camera rig, a physics stepper) must be read next to
+   every other code that writes that state. tosijs-3d-ensemble's transport restarted every
+   animation group each frame and undid the world preset's `animation` feature; it was found
+   only by reading `presets/world.ts` beside it (tosijs-3d-ensemble `v0.9.0..4845fc3f`, review M4).
 4. **Greppable hard rules** — each hit is a finding: manual re-render introduced;
    `on<Event>` callback props; `value` as initAttribute; proxy-on-proxy; path bindings inside
    shadow DOM.
