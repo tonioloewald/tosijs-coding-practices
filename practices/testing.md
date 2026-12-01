@@ -962,6 +962,26 @@ Same family as the artifact-execution rule in
 [`dependencies.md`](dependencies.md) §12 — the suite tests the source, the bug lives in the
 emitter, and only running the built thing finds it.
 
+### The untested composition can be one that does not exist
+
+The same gap with nothing generated in it (tosijs-3d-ensemble, `c485412a..0610adf5`,
+board #4411). The editor had an adapter for headset controllers, tested for its shape
+(no tool may name a mouse), and a pointer hub, tested with fake pointers. Both stayed
+green for months. Nothing ever added a controller to the hub. The factory had no caller
+outside tests, and its doc comment said the editor "adds these to its `PointerHub` when a
+session starts". In a headset the panels worked, because another library draws them, and
+the trigger did nothing to the scene.
+
+One probe found it: an emulated headset (Meta's `iwer` in headless Chrome) pointed a
+controller at a piece and pulled the trigger.
+
+- **A device adapter is tested by driving the device**, real or emulated, through the
+  shipped entry point, with an assertion on the outcome. Tests of the adapter alone, or of
+  the hub with fakes, can't see an adapter nobody calls.
+- **Look for callers of an adapter's factory.** If none exists outside tests, that is a
+  finding, whatever the docs say.
+- **"Wired" in a doc comment is a claim.** It needs the same check as the code.
+
 ## Examples are load-bearing — audit that they *exemplify*, not just run
 
 The doc-example discipline above proves examples still execute; the examples **audit**
