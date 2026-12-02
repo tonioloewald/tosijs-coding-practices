@@ -245,6 +245,14 @@ initialises `_isStarted`, so a group never played reads **`undefined`**. Two rul
   never sets it, the stand-in must not either).
 - **One driven check against the real thing** for every behaviour a fake carries: the browser
   run is what caught both of the above. — seen in: tosijs-3d-ensemble `v0.9.0..4845fc3f` (review M2)
+- **A hook that reads what the code under test writes must read it in the fake too.** The
+  ensemble editor's drag asked a `worldOrigin` hook where the piece was, every frame, and the
+  editor answered with the live body: the body the drag itself was moving. Every drag test
+  stubbed the hook as `[0, 0, 0]`, a constant, so the loop that existed in the editor did not
+  exist in the test. In the editor the drag read its own movement as the pointer coming back,
+  and a drag that paused before letting go committed nothing, since 0.1.0, with every test
+  green. If production closes a loop through a hook, the fake closes it too (read the state
+  the code writes), and one of the tests holds still for a few frames. — seen in: tosijs-3d-ensemble `0610adf5..8e71d0e8`
 
 ## Keep test tiers separate; never mix runtimes
 
@@ -678,6 +686,15 @@ unused. Before building any test/browser/reporting machinery in a `tosijs-ui` pr
 **check whether the site system already does it; if it almost does, that's a missing seam —
 file upstream (7a), don't fork.** A parallel harness is only ever justified by a recorded
 decision naming why the shared one can't serve. — seen in: tosijs (2026-09-13)
+
+**The corpus runs on every page load, for every visitor, in hidden iframes.** So an
+interaction test on a doc page shares the page with whatever the examples do while they
+start, and a component that grabs focus from a hidden iframe disturbs the page around it.
+tosijs-3d-ensemble's ring test lost its press on every run: a `<tosi-b3d>` in a test iframe
+paused because its document was hidden, its pause panel took the focus, the editor's canvas
+blurred, and Babylon read the blur as a release. Our own pointer, on DOM events, never
+noticed; what tosijs-3d held by the press did. An interaction test on a doc page awaits
+`window.__docTestResults` before it presses anything. — seen in: tosijs-3d-ensemble `0610adf5..8e71d0e8` (tosijs-3d board #4611)
 
 Projects built on `tosijs-ui/site` can run tests as inline ` ```test ` blocks inside `/*# … */`
 doc comments; they execute in a real browser and POST results to `/report`, annotated by source
