@@ -219,8 +219,16 @@ That is the whole ceremony. **No DNS change** (a `*.dev` wildcard already resolv
   uses the same key, so this grants no new privilege, but the box trusts everything that
   can reach it. Do not put anything on it you would not put on a public web server.
 - **It is public.** Fine for work that ships publicly anyway; add Caddy `basicauth` before
-  previewing anything unreleased. The stakes for a *static* host are disclosure, not code
-  execution — there is no write endpoint — so one line is a proportionate design.
+  previewing anything unreleased. For a *static* preview the stakes are disclosure, not code
+  execution, so one line is a proportionate design.
+- **It is no longer static-only.** `rooms.dev.tosijs.net` (tosijs-platform's rooms host) is a
+  public write endpoint: anonymous guests make rooms and relay messages, stored in SQLite. A
+  service like that on a shared box owns its abuse limits, because its failure is everyone's:
+  cap request bodies in the app **and** in its Caddy fragment (`request_body { max_size … }`),
+  have `/health` report the commit, and make the deploy check it and roll back. The rooms host
+  first read up to 32 MB of body from anyone on any path; three such posts took it to ~475 MB,
+  enough to take the box's other previews down with it (tosijs-platform 0.4.0 review M1,
+  5bd9c8e..b0576cc).
 - **`/version.json`** is emitted by every `tosijs-ui/site` build and carries the commit
   the build came from. It is how "what am I looking at?" is answerable from a deployed
   page, and it is what the index lists. Rebuild before deploying or you will publish a

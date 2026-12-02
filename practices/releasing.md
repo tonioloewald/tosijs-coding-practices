@@ -196,6 +196,12 @@ with Breaking; the owner chose the minor). Covers tosijs-3d-ensemble v0.4.0..b98
    versions are affected** ("0.11.0 and earlier are affected") — a pinned downstream can't tell
    a security fix from a nice-to-have improvement otherwise, and won't know it must upgrade.
    Frame security fixes as fixes, not features.
+   **Build the entry from the commits, not from memory:** every `feat` and `fix` subject since
+   the last published version (`git log --format=%s v<last>..HEAD`) is in the entry, or is
+   waived by name in the release commit. An entry kept up by hand across weeks of work loses
+   whole features: tosijs-platform 0.4.0's was missing `serve:local`, rooms and about a dozen
+   more until its review rebuilt it this way (M5, 5bd9c8e..b0576cc). A release-doctor check is
+   filed (virta #4545).
 3. **Run the tests. Explicitly. The build does not run them.**
 
    This step used to read _"run `bun run build` — it runs tests… exits non-zero, do not ship."_

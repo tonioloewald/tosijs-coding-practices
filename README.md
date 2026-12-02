@@ -150,7 +150,7 @@ or **Cloudflare Pages / R2** as appropriate. Full detail: [`practices/00-stack.m
 | Checking whether your repo is missing an ecosystem-wide change | **[`practices/rollouts.md`](practices/rollouts.md)** — the standing list; adopt what is missing |
 | Publishing a release, or moving a repo's publishing to CI | [`practices/publishing-via-oidc.md`](practices/publishing-via-oidc.md): **adopted** (OIDC + staged publishing, maintainer approves with 2FA; piloted on tosijs-ui 1.15.3) |
 | Shipping to a host | [`practices/deployment.md`](practices/deployment.md) |
-| Choosing or stating a licence | [`practices/licensing.md`](practices/licensing.md) — code Apache-2.0, content CC0, no gotchas |
+| Choosing or stating a licence | [`practices/licensing.md`](practices/licensing.md) — code Apache-2.0, content CC0, logos CC BY 4.0, no gotchas |
 | Managing state or schemas | [`practices/state-and-schema.md`](practices/state-and-schema.md) |
 | Building web components | [`practices/web-components.md`](practices/web-components.md) |
 | Writing TJS / safety boundaries / monadic errors | [`practices/tjs-lang.md`](practices/tjs-lang.md) |
@@ -237,7 +237,7 @@ practices/
   state-and-schema.md
   web-components.md
   tjs-lang.md
-  licensing.md       ← code Apache-2.0, content CC0
+  licensing.md       ← code Apache-2.0, content CC0, logos CC BY
 templates/           ← files repos copy verbatim (publish.yml, LICENSE, LICENSE-CONTENT)
 tools/               ← executable forms of practices (pre-release-review workflow + skill, lean-plan skill)
 ```

@@ -65,6 +65,12 @@ wall-clock date** — a date makes the drift gate go dirty the day *after* relea
 re-breaking the very gate you built (see move 5 for the outside-your-build case that *does* want a
 date).
 
+**Version stamps are the same kind of fact.** A README banner, `llms.txt`'s status line and an API
+doc's stability heading each restate `package.json`'s version, and each one edited by hand drifts.
+Generate them, or pin them with a test that reads `package.json`. seen in: tosijs-platform reached
+its 0.4.0 review with all three still saying 0.3.x (M7), now pinned by
+`scripts/version-stamps.test.ts` (5bd9c8e..b0576cc). A release-doctor check is filed (virta #4545).
+
 **Prose keeps what humans are good at** — judgement, rationale, when-not-to. Lists are not that.
 
 ### 2. Mark what belongs on the CORE discovery surface, in the same place
