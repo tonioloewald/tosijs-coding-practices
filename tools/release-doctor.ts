@@ -39,6 +39,25 @@ import {
 // list: freshness read only the first while verdicts read both (tjs-lang #4645).
 const REVIEW_DIRS = ['reviews', join('docs', 'reviews')]
 
+/** The body of the CHANGELOG section headed `## [version]` (or `## version`), if there is one. */
+function changelogSection(cl: string, version: string): string | undefined {
+  const start = cl.search(new RegExp(`^##\\s*\\[?${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\]?(\\s|$)`, 'm'))
+  if (start < 0) return undefined
+  const rest = cl.slice(start + 3)
+  const end = rest.search(/^##\s/m)
+  return end >= 0 ? rest.slice(0, end) : rest
+}
+
+/**
+ * A patch whose entries say code that used to pass now fails, with no Breaking marker
+ * (releasing.md: the owner may choose a patch, and then the release says so and why).
+ */
+function unmarkedBreakInPatch(version: string, section: string): boolean {
+  if (!/^\d+\.\d+\.[1-9]\d*$/.test(version)) return false
+  const fails = /\b(now (fails|throws|refuses|rejects|errors)|(is|are) (now )?refused|no longer (accepted|allowed|passes|works))\b/i
+  return fails.test(section) && !/breaking|\[break\]/i.test(section)
+}
+
 type Result = { name: string; status: 'PASS' | 'FAIL' | 'WARN' | 'SKIP' | 'INFO'; detail: string }
 const results: Result[] = []
 const add = (name: string, status: Result['status'], detail = '') =>
@@ -309,6 +328,9 @@ const buildScript = declaredBuild
         'FAIL',
         `no "## [${version}]" heading — a mention in prose is a forward reference, not an entry`
       )
+    const section = version ? changelogSection(cl, version) : undefined
+    if (section && unmarkedBreakInPatch(version, section))
+      add('breaking in a patch', 'WARN', `${version}'s entries say code that passed now fails, with no Breaking marker: mark it, and say why it isn't a minor (releasing.md)`)
     /*
      * …AND THE CHECK ABOVE IS SATISFIABLE BY NOT BUMPING.
      *
@@ -1220,10 +1242,8 @@ and a muted gate is worse than no gate.
   const clPath = join(root, 'CHANGELOG.md')
   if (version && existsSync(clPath)) {
     const cl = readFileSync(clPath, 'utf8')
-    const start = cl.search(new RegExp(`^##\\s*\\[?${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\]?(\\s|$)`, 'm'))
-    if (start >= 0) {
-      const rest = cl.slice(start + 3)
-      const section = rest.slice(0, rest.search(/^##\s/m) >= 0 ? rest.search(/^##\s/m) : undefined)
+    const section = changelogSection(cl, version)
+    if (section) {
       if (/^#{3,}\s*Security/im.test(section))
         add('changelog security entry', /affect/i.test(section) && /GHSA-|advisory|deprecat/i.test(section) ? 'PASS' : 'WARN',
           'a Security entry must name the affected version range, and the advisory or deprecation that reaches users on it')

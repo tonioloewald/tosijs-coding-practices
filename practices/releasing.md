@@ -186,6 +186,14 @@ from the last tag with only the non-breaking fixes, or the minor from main. — 
 tosijs-3d-ensemble 0.5.0 ("can we cut a patch for manta?" over 25 commits whose CHANGELOG opened
 with Breaking; the owner chose the minor). Covers tosijs-3d-ensemble v0.4.0..b983433.
 
+**If the owner chooses a patch anyway, the release says so.** Breaking toward correctness
+(refusing code that was already wrong) can be the owner's call for a patch, so that consumers
+on `^0.14.0` get the fixes without changing their ranges. Then every entry that makes code
+that used to pass fail is marked **BREAKING**, and the section opens with why it's still a
+patch. `release-doctor` warns about a patch section that says something "now fails" or "is
+refused" with no Breaking marker. — seen in: tjs-lang (0.13.6 and 0.14.1, patches by the
+owner's choice; 0.14.1's CHANGELOG is the model)
+
 ## Cutting a release (canonical flow)
 
 1. **Bump `version`** in `package.json` (semver) — this is the single source of truth (below).
