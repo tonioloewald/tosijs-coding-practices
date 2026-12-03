@@ -699,9 +699,12 @@ answers the way you wait for CI. Don't call these verified until they're answere
 
 - **It serves pages:** an app, a demo, a desktop or mobile webview, its own server. Wire in
   `checklistHandler` and `watchChecklist` (the rollout), and the checklist works there.
-- **It serves nothing:** a CLI or a library with no pages. Put the items on the card as
-  numbered steps, each with the result a 👍 means, and ask for an answer per item. Same
-  rules, without the badge.
+- **It can't host one yet:** a CLI, a library with no pages, a native shell with no webview.
+  Hand the work over for review the way it was done before checklists; that still works.
+- **But treat "can't host one" as a gap, not a final answer.** The checklist is the better
+  review, so the aim is to have it everywhere. Where a context can't host one, file that
+  with tosijs-ui (which owns the checklist), naming the context and what blocks it, unless a
+  task for it already exists. Subscribe, and switch over when it lands.
 
 — owner (it's a much better way to review features and fixes) · seen in: tosijs-ui (1.19),
 tosijs-3d (scene system bar)
