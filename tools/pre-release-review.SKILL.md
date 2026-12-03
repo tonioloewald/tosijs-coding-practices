@@ -181,6 +181,10 @@ install** before treating it as a code defect — a stale `node_modules` has fak
   publishing a "Verdict: BLOCK" report naming an adopter to the open web. Excluding it from
   the npm tarball does not address that; publication is the exposure, not packaging.
 
+  The one exception is a repo whose own `CLAUDE.md` says `docs/` is source, not a generated
+  or served site (tjs-lang). There, `docs/reviews/` is fine, and `release-doctor` reads both
+  folders.
+
   Before committing, confirm the chosen path is outside both `files` (npm) **and**
   `docPaths`/the site's output dir (the web).
 - **BLOCK** → do not cut the release. Walk the blockers; fix them (or get the user to), then

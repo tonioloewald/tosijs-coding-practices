@@ -34,6 +34,11 @@ import {
   type Exemption,
 } from './security-surface.ts'
 
+// Where review reports live: the root reviews/ (the default), or docs/reviews/ where docs/ is
+// source rather than a generated site (tjs-lang). Every check that reads reports uses this one
+// list: freshness read only the first while verdicts read both (tjs-lang #4645).
+const REVIEW_DIRS = ['reviews', join('docs', 'reviews')]
+
 type Result = { name: string; status: 'PASS' | 'FAIL' | 'WARN' | 'SKIP' | 'INFO'; detail: string }
 const results: Result[] = []
 const add = (name: string, status: Result['status'], detail = '') =>
@@ -400,11 +405,11 @@ const buildScript = declaredBuild
     // A re-review trigger stated in a report's prose does not fire (tosijs-virta
     // 0.5.0: "sooner if the adapter lands" — the adapter landed, 53 commits and
     // 14k lines went unreviewed). Count commits since the newest review instead.
-    const { out: newestReview } = await run(['git', 'log', '-1', '--format=%H', '--', 'reviews'])
+    const { out: newestReview } = await run(['git', 'log', '-1', '--format=%H', '--', ...REVIEW_DIRS])
     if (newestReview.trim()) {
       const { out: sinceReview } = await run(['git', 'rev-list', '--count', `${newestReview.trim()}..HEAD`])
       const r = parseInt(sinceReview.trim() || '0', 10)
-      if (r > 15) add('review freshness', 'WARN', `${r} commits since reviews/ was last touched — run the review`)
+      if (r > 15) add('review freshness', 'WARN', `${r} commits since a review report was last touched — run the review`)
       else add('review freshness', 'PASS', `${r} commits since the newest review`)
     }
   }
@@ -541,7 +546,7 @@ const buildScript = declaredBuild
 
 // 8. Unresolved BLOCK verdicts in review reports
 {
-  const dirs = ['reviews', join('docs', 'reviews')].map((d) => join(process.cwd(), d)).filter(existsSync)
+  const dirs = REVIEW_DIRS.map((d) => join(process.cwd(), d)).filter(existsSync)
   const blocked: string[] = []
   for (const dir of dirs)
     for (const f of readdirSync(dir).filter((f) => f.endsWith('.md')))

@@ -1945,6 +1945,8 @@ and testing that as a property, over ordering checks by hand.
   was written, and the alternative outcome was worse — publishing a "Verdict: BLOCK" report
   that named an adopter to the open web. `tjs-lang`, where this practice originated, is the
   one repo where `docs/` happens to be safe, which is exactly why the hazard went unnoticed.
+  It may keep `docs/reviews/`, because its `CLAUDE.md` says `docs/` is source; `release-doctor`
+  reads both folders.
 
 > **This rule has drifted between copies twice.** It lives in three places — this file,
 > `tools/pre-release-review.SKILL.md` (the runnable version this document links, and the one
