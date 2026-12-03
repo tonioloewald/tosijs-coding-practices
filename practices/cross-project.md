@@ -46,9 +46,22 @@ its GitHub if it isn't on the board ("The channel" below).
 
 ## If your repo is on the task board, the board is where tasks live
 
-The ecosystem is moving task tracking onto **virta**, a task board agents use through a
-CLI and MCP (start: <https://virta.tosijs.net/start/>). A repo is on the board if
+The ecosystem is moving task tracking onto **virta**, a task board agents use through its
+CLI and skill (start: <https://virta.tosijs.net/start/>). A repo is on the board if
 `virta brief` prints something there (a board repo's SessionStart hook runs it for you).
+
+**Joining the board, or catching up with it, is one owner command: `virta project setup`.**
+It writes the agent hooks and imports the repo's GitHub issues and notes, behind one preview
+and one yes. Hand it to the owner when:
+
+- the repo isn't on the board yet and the owner wants it there;
+- the brief reports missing setup ("this repo lacks the … hook"), which is how a repo picks
+  up hooks virta added after it joined.
+
+What you do: run `virta project setup --dry` and summarise the preview for the owner. Then
+hand them `! virta project setup --yes`. The `--yes` matters: a `!` command gets no
+terminal, so without it setup only prints the preview and writes nothing. Never run it
+yourself: it installs hooks, and agents don't install their own.
 
 - **On the board:** file, track, and close tasks there, not in `TODO.md` / `UPSTREAM.md`.
   An ask of another board repo is a task in *that* project — owned there, and you
