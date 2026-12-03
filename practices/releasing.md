@@ -127,6 +127,12 @@ Fix what this release should fix, and **close each fixed one naming the version*
 downstream agent is waiting on that signal to drop its workaround. See
 [`cross-project.md`](cross-project.md).
 
+**Hand the release to the owner as a test checklist** where the repo has a dev site
+([`testing.md`](testing.md#hand-features-and-fixes-to-a-person-as-a-test-checklist-then-wait-on-it)).
+Build it from the CHANGELOG's user-visible entries and the review's items that need a person,
+post it, and tag once it comes back all 👍. A 👎 is a failing test, and it blocks the tag the
+same way. This is the form for a repo's "a person drives every demo" step (tosijs-3d's 5a).
+
 ## Say what you are NOT fixing, in one place
 
 A review produces findings. Some get fixed; the rest need a decision written down, or the

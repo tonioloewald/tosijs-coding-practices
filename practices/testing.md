@@ -635,11 +635,20 @@ tab produced a confident, wrong "the routes don't render" finding; and a haltija
 co-tenancy A/B manufactured a 3-of-3 reproducible phantom regression — `hj doctor` read green
 throughout both)
 
-## What only a person can check: post a test checklist, then wait on it
+## Hand features and fixes to a person as a test checklist, then wait on it
 
-Some checks need a person: it works by touch, it looks right in Safari, it feels smooth on a
-phone, it reads well in a headset. Don't ask for these in chat, and don't call them verified.
-Post a checklist to the dev site and wait for the answers the way you wait for CI.
+A feature or fix the owner will judge is handed over as a checklist on the dev site, not as a
+summary in chat. So is anything only a person can check: it works by touch, it looks right in
+Safari, it feels smooth on a phone, it reads well in a headset. Post the list and wait for the
+answers the way you wait for CI. Don't call these verified until they're answered.
+
+- **Build the list from what the change promises:** one item per CHANGELOG line or card
+  promise a person can see, with the page to open. For a fix, the item is the reproduction
+  from the card, and 👍 means it no longer happens.
+- **Run your own checks first.** The checklist comes after your tests and your own look in a
+  browser, never instead of them.
+- **The answers are the acceptance record.** Paste `tosijs-checklist status` into the card
+  when you close it. A fix closes on 👍, not on "pushed".
 
 - **Post, then wait:** `tosijs-checklist post checks.json`, then
   `tosijs-checklist wait --timeout=3600`. Exit 0 means every item passed, 1 means one failed,
@@ -654,8 +663,9 @@ Post a checklist to the dev site and wait for the answers the way you wait for C
   the actions as `steps`: "Open the menu on your phone: it opens with one tap", not "check the
   menu". A vague item gets a 👍 that proves nothing.
 - **Ask only what a person must check.** Their time is the scarcest thing in the loop. A
-  test or a browser agent handles geometry, DOM state and console errors. The checklist is
-  for feel, real devices and real eyes.
+  test or a browser agent handles geometry, DOM state and console errors. Items are for
+  judgement, feel, real devices and real eyes, so a short list gets answered and a long one
+  gets skimmed.
 - **A 👎 is a failing test.** Read the comment and the page schematic attached to the
   answer, fix the problem, and post the item again. A timeout is not a pass; report the item
   as unverified.
@@ -663,9 +673,11 @@ Post a checklist to the dev site and wait for the answers the way you wait for C
   is enough to find the element. It can't show whether something looked right; the 👎 and
   the comment tell you that.
 - **An answered item counts as looking.** It satisfies review lens 3b
-  ([`review.md`](review.md)) and a release step where a person drives the demos.
+  ([`review.md`](review.md)), clears a review's "Fix before the tag" item that needs a person,
+  and is the form for a release step where a person drives the demos (releasing.md).
 
-— seen in: tosijs-ui (1.19), tosijs-3d (scene system bar)
+— owner (it's a much better way to review features and fixes) · seen in: tosijs-ui (1.19),
+tosijs-3d (scene system bar)
 
 ## Doc / live-example tests
 
