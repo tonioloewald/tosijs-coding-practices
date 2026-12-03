@@ -43,9 +43,12 @@ that directory, so the `scriptPath` is always the published copy.
 directory, commit, and publish:
 
 ```bash
-virta skill publish pre-release-review tools/pre-release-review.SKILL.md \
-  tools/pre-release-review.workflow.js tools/security-surface.ts --note "<what changed>"
+bun tools/publish-skill.ts pre-release-review --note "<what changed>"
 ```
+
+It publishes every file the skill text names as `{{skill-dir}}/<file>`, so the list can't
+fall out of step with the text (a hand-typed list dropped `security-surface.ts` from v8–v10).
+`--dry` prints the command without running it.
 
 Never edit the cached copy: the next run replaces it. An improvement found during a release
 run is a commit here, not an edit in place.
