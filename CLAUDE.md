@@ -65,3 +65,10 @@ row, verify against the project and fix it; update the row's "As of" date whenev
   tosijs-ui (components), tosijs-schema (validation) — `practices/00-stack.md`.
 - Precedence when guidance conflicts: a local project's `CLAUDE.md`/`AGENTS.md` beats
   this repo; this repo beats generic model priors.
+
+## Rollouts that don't apply here
+
+- Not applicable: Prettier never touches markdown — no Prettier in this repo.
+- Not applicable: Actions run on Node 24 — no workflows in this repo.
+- Not applicable: Publishing through the shared workflow — nothing here is published to npm.
+- Not applicable: Test checklists — no doc site or dev server.
