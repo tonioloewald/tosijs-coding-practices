@@ -652,7 +652,9 @@ answers the way you wait for CI. Don't call these verified until they're answere
 
 - **Post, then wait:** `tosijs-checklist post checks.json`, then
   `tosijs-checklist wait --timeout=3600`. Exit 0 means every item passed, 1 means one failed,
-  and 2 means it timed out. The commands, the list format and the setup for a server that
+  and 2 means it timed out. Read that exit code from `wait` itself: `wait … | tail` reports
+  `tail`'s 0, so an hour with nothing answered came back as a pass (tosijs-3d-ensemble,
+  2026-12-04). The commands, the list format and the setup for a server that
   isn't the doc site's are in tosijs-ui's
   [test checklists](https://ui.tosijs.net/doc-site-system/#test-checklists) docs.
 - **The person answers wherever they are.** Every page the dev server serves shows a badge,
