@@ -75,6 +75,10 @@ How to work in a project day-to-day.
 - **Restart the dev server after editing the server script itself** (`serve.ts`/`dev.ts`), even
   under `--hot` — the running process *is* the server, so hot reload can't fully re-establish it.
   — seen in: lukko
+- **Finished a feature or fix the owner will judge? Hand it over as a test checklist on the
+  dev site, not as a summary in chat**
+  ([`testing.md`](testing.md#hand-features-and-fixes-to-a-person-as-a-test-checklist-then-wait-on-it)),
+  and close the card on the answers. — owner
 - Hot reload is expected. Some projects persist state to `localStorage` across reloads
   (tosijs `hot-reload.ts`) — a stale value surviving a reload is a feature, not a bug.
 - **`bun start` may point at production, not a local backend.** In loewald-dot-com plain

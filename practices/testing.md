@@ -676,6 +676,33 @@ answers the way you wait for CI. Don't call these verified until they're answere
   ([`review.md`](review.md)), clears a review's "Fix before the tag" item that needs a person,
   and is the form for a release step where a person drives the demos (releasing.md).
 
+**When to post one:**
+
+- **Handing over a feature or fix** the owner will judge, at the point you'd otherwise write
+  "done, please try it".
+- **Anything only a person can check:** touch, a real phone or browser, a headset, feel,
+  whether it reads well.
+- **The release** (releasing.md, "Hand the release to the owner").
+- **A bug you can't reproduce.** Post the reproduction as an item on the device it was
+  reported on. The comment and the page schematic come back with what actually happened.
+
+**When not to:**
+
+- **What a test can pin.** An answer is a one-time record, not a regression guard. After a 👎
+  is fixed, add the test if the failure can be pinned, so it isn't asked again.
+- **Decisions and questions.** "Which layout do you prefer?" is a question for the owner (a
+  `kind:question` card), not a 👍/👎 on behaviour.
+- **Changes with nothing to see:** a refactor, a build change, a pure-logic fix with its test.
+  Say so on the card instead of posting an empty list.
+
+**Where the repo has no doc site:**
+
+- **It serves pages:** an app, a demo, a desktop or mobile webview, its own server. Wire in
+  `checklistHandler` and `watchChecklist` (the rollout), and the checklist works there.
+- **It serves nothing:** a CLI or a library with no pages. Put the items on the card as
+  numbered steps, each with the result a 👍 means, and ask for an answer per item. Same
+  rules, without the badge.
+
 — owner (it's a much better way to review features and fixes) · seen in: tosijs-ui (1.19),
 tosijs-3d (scene system bar)
 
