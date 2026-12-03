@@ -119,6 +119,12 @@ which this one does, so read it as already satisfied rather than as outstanding 
   rebuilds, and the first real `dry_run` is what proves it across OSes.
   **Honest limit:** it is a record, not a proof. Anyone who can push could write a false one,
   but they could already change the code; the 2FA approval stays the gate.
+- **An attestation doesn't overrule red CI.** The build job reads the push-triggered CI runs
+  on the commit being published, and refuses if the latest run of any workflow failed. If CI
+  is still running, or never ran on that commit, it warns and goes on. tjs-lang 91877dc2 was
+  red in CI, green locally only because of a bunfig preload, and a local attestation could
+  have covered it. If the gate refuses, fix CI and tag a new version. — seen in: tjs-lang
+  (0.14.1 review)
 
 ## Adopting it in a repo
 
