@@ -657,8 +657,14 @@ answers the way you wait for CI. Don't call these verified until they're answere
   [test checklists](https://ui.tosijs.net/doc-site-system/#test-checklists) docs.
 - **The person answers wherever they are.** Every page the dev server serves shows a badge,
   on this machine, on a trusted LAN device, or through the tunnel with an edit session. They
-  give each item 👍 or 👎 and a comment. A tosijs-3d scene shows it on its system bar too, so
-  it can be answered in a headset.
+  give each item 👍 or 👎 and a comment.
+- **In a 3D scene, the checklist is in the scene.** From tosijs-3d 0.13.2 every scene's
+  system bar shows it, one item at a time, with the thumbs and a comment typed on the scene
+  keyboard, in step with the page's panel. So a VR check is answered in the headset, at the
+  moment of seeing it, instead of being remembered and described afterwards. The owner has
+  found this especially valuable: VR and flat-plus-VR checks are the ones that are hardest to
+  describe in chat and that no unit test can fail. Any app built on tosijs-3d gets it; point
+  it at the server with `setChecklistEndpoint` if that isn't the dev server.
 - **One observable thing per item, worded so 👍 means it works.** Give the page as `url` and
   the actions as `steps`: "Open the menu on your phone: it opens with one tap", not "check the
   menu". A vague item gets a 👍 that proves nothing.
@@ -706,8 +712,14 @@ answers the way you wait for CI. Don't call these verified until they're answere
   with tosijs-ui (which owns the checklist), naming the context and what blocks it, unless a
   task for it already exists. Subscribe, and switch over when it lands.
 
-— owner (it's a much better way to review features and fixes) · seen in: tosijs-ui (1.19),
-tosijs-3d (scene system bar)
+**Hosting it inside an app: typing an answer must not drive the app.** A comment typed into a
+scene field reached the game (Space jumped, a letter closed the panel), because a field
+drawn in the scene has no DOM focus and the game's "is the user typing?" check couldn't see
+it. Where the checklist lives inside something that takes keys, that check must know about
+the checklist's own fields. — seen in: tosijs-3d (0.13.x)
+
+— owner (it's a much better way to review features and fixes; the in-scene and VR checklist
+particularly) · seen in: tosijs-ui (1.19), tosijs-3d (0.13.2, scene system bar)
 
 ## Doc / live-example tests
 
