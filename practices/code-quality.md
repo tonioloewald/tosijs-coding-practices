@@ -363,6 +363,25 @@ Ask, on every fix to something you ship: *did I fix the instance, or the thing c
 
 — seen in: haltija (#40, #42), tosijs-ui (#61)
 
+### The tool author's half: warnings under a zero-warning gate
+
+The ecosystem runs `--max-warnings 0` lanes, so a consumer treats every warning a linter or
+compiler emits as a hard failure. If you ship such a tool, its warnings are boundaries for
+everyone who uses it, so hold them to that standard:
+
+- **A counted warning names a real hazard.** Advice and style are notes: printed, never
+  counted against `--max-warnings`.
+- **A new warning is a breaking change** for every zero-warning consumer. Say so in the
+  CHANGELOG, or ship it as a note first and promote it later.
+- **A warning is acknowledged per construct, with a reason** (TJS's `unsafe`), never by
+  turning the check off for a file.
+
+Without these, consumers route around the scanner, which is a label instead of a boundary,
+seen from the other side. tjs-lang 0.14.0 warned on `Date.now()` while saying it was safe,
+and added 38 warnings to tosijs-native with no source change. With no way to acknowledge
+one, tosijs-native hid the call from the scanner (`const wallClock = globalThis.Date;
+wallClock.now()`). — seen in: tjs-lang (#4233, #4237), tosijs-native
+
 ## An allowlist of sources says nothing about sinks
 
 When untrusted input chooses both **where to read** and **where to write**, checking only the
