@@ -146,7 +146,10 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   - **A gate that compares identifiers as strings:** is every valid spelling resolved to one
     form before it, is that resolver idempotent and unable to accept what the engine refuses, is
     anything on file resolved against state that can change, and is there a generated spelling
-    table with a time dimension and an input alphabet that includes the syntax characters? (code-quality.md, "A gate that compares paths as strings";
+    table with a time dimension and an input alphabet that includes the syntax characters?
+    And is the check the operation's own code path: one admission every verb passes, the
+    operation acting on what the check judged (or a differential test holding the two
+    together), and no cached decision living across app code? (tosijs `v1.10.14..d19b4276`.) (code-quality.md, "A gate that compares paths as strings";
     tosijs `v1.10.13..a17e3d33`, where two regressions in a canonicaliser blocked 1.10.14.)
   - **Workflow hygiene:** third-party actions pinned by SHA; a checkout of another repo at a
     moving ref in a job holding `id-token: write` fails.

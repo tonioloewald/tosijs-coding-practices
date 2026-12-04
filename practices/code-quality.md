@@ -477,6 +477,28 @@ The rule:
 Covers tosijs `v1.10.13..a17e3d33`: `reviews/1.10.14-pre-release.md`, the revert `2357cc8c`, the
 plan on tosijs board #4312.
 
+**Then make the check and the operation one code path.** The place-based fix (tosijs 1.10.15)
+was blocked again, and every finding had the same shape as the two above: a check and the
+operation it guards, written separately and supposed to agree. A refusal written into two of
+five verbs' bodies; the gate's walk and the write's walk reading one segment differently on an
+object with `length: 0`; a raw call that skipped the proxy's notification; a cache kept across
+app code. What held:
+
+- **One admission.** Every verb gets the thing it acts on from one function that applies every
+  check. A verb cannot skip a check it never sees, because the admission is the only way to get
+  something to act on.
+- **Act on what was judged.** The operation uses the place the gate resolved, or the gate and
+  the sink are held to each other by a **differential test**: generate inputs, record what the
+  gate judged, perform the real operation, require that it landed there. The test went red with
+  the shortcut that split them restored.
+- **A per-operation cache ends before app code runs.** An action, a validator's `check()`, a
+  `toJSON`: anything the app supplies can change the state the cache describes, or re-enter the
+  surface and read the stale copy. End the operation, run the app code, and re-check before
+  acting on anything decided earlier.
+
+Covers tosijs `v1.10.14..d19b4276`: `reviews/1.10.15-pre-release.md` and the structural fix
+`dbb5327e`.
+
 — seen in: tosijs (1.10.10 to 1.10.14; tosijs#32, #52)
 
 ## Errors as curriculum
