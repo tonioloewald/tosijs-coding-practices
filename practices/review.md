@@ -143,6 +143,11 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
     reported 0 for a `bun.lock`-only tree that `bun audit` reported 9 for.
   - **Declared security guards** (`releaseDoctor.securityGuards`) exist, pass, and skip
     nothing. CI once skipped three dist-gated guards on a fresh clone and reported green.
+  - **A gate that compares identifiers as strings:** is every valid spelling resolved to one
+    form before it, is that resolver idempotent and unable to accept what the engine refuses, is
+    anything on file resolved against state that can change, and is there a generated spelling
+    table with a time dimension? (code-quality.md, "A gate that compares paths as strings";
+    tosijs `v1.10.13..46ba0cd8`, where two regressions in a canonicaliser blocked 1.10.14.)
   - **Workflow hygiene:** third-party actions pinned by SHA; a checkout of another repo at a
     moving ref in a job holding `id-token: write` fails.
   - **A CHANGELOG Security entry** names the affected range and the advisory or deprecation

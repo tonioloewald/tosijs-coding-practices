@@ -435,6 +435,48 @@ The rule:
 
 — seen in: snowfox-app (#1512), tosijs (#54)
 
+## A gate that compares paths as strings needs one spelling, and there may not be one
+
+When a gate decides by comparing identifiers as strings (a path against a list of secrets, a
+write against declared actions), every valid spelling of the same place has to meet the same
+answer. tosijs's agent surface compared the caller's spelling for four releases, and each review
+found another spelling past a gate: `app[=login]` for `app.login`, `rows.0` for `rows[0]`,
+`rows[label=work]` for `rows[id=a1]`.
+
+**The obvious fix is to resolve every spelling to one canonical string before the gates. It
+failed review, and the two reasons are general** (tosijs 1.10.14, reverted before the tag):
+
+- **A canonical form that depends on live state cannot be filed.** Which spelling is canonical
+  for a row depended on row order, id values and which lists had registered an idPath. Secrets
+  and declared actions were filed under the form worked out once, queries were resolved against
+  the state of the moment, and a sort moved them apart: the redaction 1.10.13 applied stopped
+  applying.
+- **A resolver that writes the engine's syntax back out must invert the parser exactly, or it
+  launders.** A key holding `]` was written back as `[=key]`, which the engine re-parses as two
+  segments. A path the engine refused became a valid path one level deeper, past a declared
+  action and two kinds of contract. The check is idempotence over a generated alphabet:
+  `canonical(canonical(p)) === canonical(p)`, and the resolver never turns a refused input into an
+  accepted one.
+
+The rule:
+
+- **Compare places, not strings, and do it at the moment of the check.** Resolve the query, and
+  each protected entry in the spelling it was given, to what it reaches now (for a path: the
+  parent object and the key, by the engine's own walk), and compare by identity. Nothing filed
+  goes stale, and nothing new parses or re-emits syntax.
+- **Give the spelling table a time dimension.** tosijs's generated table (224 probes, every
+  valid spelling of twelve places) was green over both regressions, because nothing changed
+  state between learning a secret and asking. Sort, insert, register late and edit an id
+  between the two.
+- **Refuse what is malformed, resolve what is valid.** Refusing every non-canonical spelling
+  would have hidden the bug by removing documented spellings. A spelling that names nothing
+  (`rows[0x2]`, which `parseInt` read as row 0) is refused where it is resolved.
+
+Covers tosijs `v1.10.13..46ba0cd8`: `reviews/1.10.14-pre-release.md`, the revert `2357cc8c`, the
+plan on tosijs board #4312.
+
+— seen in: tosijs (1.10.10 to 1.10.14; tosijs#32, #52)
+
 ## Errors as curriculum
 
 Every diagnostic is a teaching opportunity, and the measured difference between a good one
