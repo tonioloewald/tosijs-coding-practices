@@ -472,7 +472,7 @@ The rule:
   would have hidden the bug by removing documented spellings. A spelling that names nothing
   (`rows[0x2]`, which `parseInt` read as row 0) is refused where it is resolved.
 
-Covers tosijs `v1.10.13..46ba0cd8`: `reviews/1.10.14-pre-release.md`, the revert `2357cc8c`, the
+Covers tosijs `v1.10.13..a17e3d33`: `reviews/1.10.14-pre-release.md`, the revert `2357cc8c`, the
 plan on tosijs board #4312.
 
 — seen in: tosijs (1.10.10 to 1.10.14; tosijs#32, #52)
