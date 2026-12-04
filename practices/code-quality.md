@@ -464,10 +464,12 @@ The rule:
   each protected entry in the spelling it was given, to what it reaches now (for a path: the
   parent object and the key, by the engine's own walk), and compare by identity. Nothing filed
   goes stale, and nothing new parses or re-emits syntax.
-- **Give the spelling table a time dimension.** tosijs's generated table (224 probes, every
-  valid spelling of twelve places) was green over both regressions, because nothing changed
-  state between learning a secret and asking. Sort, insert, register late and edit an id
-  between the two.
+- **Generate the inputs as well as the spellings, and add time.** tosijs's generated table
+  (224 probes, every valid spelling of twelve places) was green over both regressions, for
+  two different reasons: nothing changed state between learning a secret and asking (the
+  stale filing), and no generated key held a `]` (the laundering). Sort, insert, register
+  late and edit an id between the two, and generate paths over an alphabet that includes the
+  syntax characters, so inputs the engine refuses are exercised too.
 - **Refuse what is malformed, resolve what is valid.** Refusing every non-canonical spelling
   would have hidden the bug by removing documented spellings. A spelling that names nothing
   (`rows[0x2]`, which `parseInt` read as row 0) is refused where it is resolved.
