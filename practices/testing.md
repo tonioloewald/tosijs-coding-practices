@@ -1068,6 +1068,20 @@ console open (zero warnings expected — see the log-spam discipline), and diff 
 against what you'd write today. An example you wouldn't write today gets updated or deleted.
 — raised by the repo owner 2026-09-01; observed in tosijs-ui
 
+## Stripping a behaviour: split mixed tests, don't delete them whole
+
+When a release removes one behaviour and keeps a neighbour, the tests that pinned both in
+one body are the trap. Delete them whole and you remove the only pin on the half you kept;
+nothing goes red, and the kept half can regress in the same commit. Split them: keep (or
+rewrite) the assertions about what stays, delete only those about what went, and run the
+kept half against the release before the strip to see what it still pins.
+
+— seen in: tosijs (v1.10.15..3bcc4ed5). The agent-surface strip removed path-learned
+secrecy from `read()` and kept `describe()` masking a password. The twelve tests for a
+light-DOM wrapper over a password field asserted both, and went whole, so a light-DOM
+component's host started printing the typed password in `describe()` with the suite green.
+The pre-release review found it (blocker B1); a table test now pins the kept half.
+
 ## A regression test you wrote *after* the fix must be seen to fail
 
 "Reproduction-first" above assumes you write the failing case first. Often you can't: you find the

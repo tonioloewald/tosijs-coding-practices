@@ -1207,6 +1207,16 @@ Detail:
   denied with an opaque 404)
 - **A drift finding ends as a check**, not only a fix; report hand-written reference you
   could not check against types as unverified.
+- **Shipped templates are shipped prose.** A scaffolder's generated README, a starter's
+  comments, a `create` command's output: read them whenever a behaviour they describe
+  changes, even when the template file is outside the diff. A lens that reads only the
+  diff walks past them. — seen in: tosijs (v1.10.15..3bcc4ed5: 1.11.0 changed what the
+  agent surface maps, and `bunx tosijs create`'s README kept teaching the old model to
+  every new project; its guard test banned only the wording from two models back)
+- **When a scope rule changes, grep for its vocabulary**, not only its name: the words a
+  doc uses to state the old rule ("absent", "withheld", "never appears", "scopes the
+  map"). A headline still saying "undeclared state is absent" survived a rewrite that made
+  rendered undeclared state visible. — seen in: tosijs (v1.10.15..3bcc4ed5)
 - **Not in this lens:** navigation, the four audiences, books, references out and deletion
   across the whole site. Those need a whole-docs pass, not a release diff (open RFC).
 - **Done when:** docs regenerate clean, the public-API surface is documented, every new surface
@@ -1952,6 +1962,12 @@ and testing that as a property, over ordering checks by hand.
   of fourteen unworked majors was a five-line paraphrase, and the instruction to copy it was
   prose rather than a checkbox, so no open-items sweep would surface it. — seen in:
   tjs-lang (0.13.0)
+
+  **Never reuse a version number an earlier cycle used in the filename.** A version can be
+  reviewed, then deflated and shipped as another number, and the number reused later: the
+  cycle flag reads `reviews/` by version and mixes the two records. Add a slug that names
+  the work (`1.11.0-agent-strip-pre-release.md`). — seen in: tosijs (v1.10.15..3bcc4ed5:
+  fourteen `reviews/1.11.0-*.md` from the cycle that shipped as 1.10.2, then a real 1.11.0)
 
   ⚠️ **NOT `docs/reviews/`,** which this doc used to prescribe. In every
   `tosijs-ui/site` project `docs/` is the **generated site root**: wiped on every build and
