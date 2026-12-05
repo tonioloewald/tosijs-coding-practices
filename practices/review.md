@@ -143,8 +143,13 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
     reported 0 for a `bun.lock`-only tree that `bun audit` reported 9 for.
   - **Declared security guards** (`releaseDoctor.securityGuards`) exist, pass, and skip
     nothing. CI once skipped three dist-gated guards on a fresh clone and reported green.
-  - **A gate that compares identifiers as strings:** is every valid spelling resolved to one
-    form before it, is that resolver idempotent and unable to accept what the engine refuses, is
+  - **A gate that compares identifiers as strings:** first, is it meant to be a boundary? Where
+    the addressing language is flexible by design, check that the allow-list (scope) fails
+    closed on a spelling it was not declared in, and that deny-list conveniences (withholding,
+    declared-action guards) are documented as not a boundary; do not demand spelling
+    resolution (tosijs `v1.10.14..940a6ff3`, owner 2026-12-05: the agent surface is a user
+    interface, not a security layer). Only for a real boundary: is every valid spelling
+    resolved to one form before it, is that resolver idempotent and unable to accept what the engine refuses, is
     anything on file resolved against state that can change, and is there a generated spelling
     table with a time dimension and an input alphabet that includes the syntax characters?
     And is the check the operation's own code path: one admission every verb passes, the

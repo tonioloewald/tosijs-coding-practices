@@ -437,6 +437,27 @@ The rule:
 
 ## A gate that compares paths as strings needs one spelling, and there may not be one
 
+**First ask whether the gate is meant to be a boundary at all** (tosijs 1.10.15, owner,
+2026-12-05). Everything below was learned trying to make tosijs's agent surface hold against
+every spelling, and the owner then dropped that goal: the surface is a user interface, its
+manifest curates what an agent may depend on rather than isolating data, and security means
+keeping sensitive data out of what is exposed, not making a deliberately flexible addressing
+language behave like access control. Three review BLOCKs in a row on one gate were the signal
+that the goal, not the fix, was wrong.
+
+- **An allow-list compared by exact spelling fails closed for free.** A scope that admits a
+  path only as its roots were spelled refuses every other spelling of the same place. That is
+  a feature ("a bad path does not work"), not a bug.
+- **A deny-list compared by spelling fails open**, so it cannot be a boundary in a flexible
+  language. Keep such checks (withholding, declared-action guards, inline validation) as
+  conveniences that match the path as it was bound, and document them as such.
+- **Reviews follow the framing they are given.** A security lens handed an interface with no
+  stated threat model treats it as adversarial and finds another spelling every round. Write
+  the scope down (what is a boundary, what is a convenience) before the review, and let the
+  lens judge against it.
+
+Use the rules below only for a gate that really is a boundary.
+
 When a gate decides by comparing identifiers as strings (a path against a list of secrets, a
 write against declared actions), every valid spelling of the same place has to meet the same
 answer. tosijs's agent surface compared the caller's spelling for four releases, and each review
@@ -498,6 +519,15 @@ app code. What held:
 
 Covers tosijs `v1.10.14..d19b4276`: `reviews/1.10.15-pre-release.md` and the structural fix
 `dbb5327e`.
+
+**Outcome.** Both fixes were reverted (tosijs `e9970774`) and tosijs#32 and #52 closed as out of
+scope. What survived is in the engine, where it is correctness, not a gate: the read and write
+walks became one function (`walk()`), because they had drifted on exactly the shape the review
+found (a `length: 0` shortcut only the read walk had), and a spelling that names nothing is still
+refused where it is resolved. One more general lesson from the same review: **count distinct
+generated inputs before quoting a number.** A test claiming 20,000 generated paths drew from an
+LCG taken `% n` and produced 347. Covers tosijs `v1.10.14..940a6ff3`:
+`reviews/1.10.15-rereview.md` (SUPERSEDED), `reviews/1.10.15-release.md`.
 
 — seen in: tosijs (1.10.10 to 1.10.14; tosijs#32, #52)
 
