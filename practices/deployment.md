@@ -229,6 +229,17 @@ That is the whole ceremony. **No DNS change** (a `*.dev` wildcard already resolv
   first read up to 32 MB of body from anyone on any path; three such posts took it to ~475 MB,
   enough to take the box's other previews down with it (tosijs-platform 0.4.0 review M1,
   5bd9c8e..b0576cc).
+- **Caddy is upstream's release, not Debian's package.** Debian's Caddy (2.6.2 in trixie)
+  can't negotiate post-quantum TLS, which arrived in Caddy 2.10. Since 2026-12-05 the box
+  serves from Caddy's release binary, installed as `/usr/bin/caddy.custom` beside the
+  packaged `/usr/bin/caddy.default` (`dpkg-divert` plus `update-alternatives`), so `apt`
+  no longer updates the Caddy that serves: check for releases on maintenance passes. To
+  upgrade, check the download against the release's `checksums.txt`, run `caddy validate`
+  on the live config with the NEW binary (with `/etc/caddy/preview.env` loaded), record
+  every site's status from outside, install it as `caddy.custom`, `systemctl restart
+  caddy` (every preview drops for a few seconds), and compare. To roll back:
+  `update-alternatives --set caddy /usr/bin/caddy.default && systemctl restart caddy`.
+  — seen in: tosijs-platform board #4821
 - **`/version.json`** is emitted by every `tosijs-ui/site` build and carries the commit
   the build came from. It is how "what am I looking at?" is answerable from a deployed
   page, and it is what the index lists. Rebuild before deploying or you will publish a

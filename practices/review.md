@@ -1765,10 +1765,17 @@ tested, not only the happy path. Then the shapes security blockers actually took
   weaker choice, and hashes and HMACs are fine. Does any key exchange or key wrapping we do
   or choose use a hybrid with ML-KEM (X25519MLKEM768 in TLS, mlkem768x25519 or sntrup761 in
   SSH), never RSA or elliptic-curve alone? A TLS stack that can't do TLS 1.3 can't offer
-  the hybrid at all. Signatures are less urgent: forging one needs the quantum computer at
-  the time of the attack, so follow the platforms there. — seen in: kith-email (IMAP and
-  SMTP over macOS Secure Transport: TLS 1.2 only, kith-email#3), tosijs-encrypt (AES-256
-  only since 1.1.0)
+  the hybrid at all. **Check what each endpoint negotiates, not what its runtime
+  supports:** `openssl s_client -groups X25519MLKEM768 -connect <host>:443` (OpenSSL 3.5+)
+  prints `Negotiated TLS1.3 group: X25519MLKEM768`, or fails with a handshake alert when
+  the server can't; `ssh -v` prints the `kex: algorithm`. Managed fronts (Firebase Hosting,
+  Cloud Run, Google APIs, GitHub Pages) negotiated it in 2026-12; the gap was a server we
+  run ourselves from a distro package. Signatures are less urgent: forging one needs the
+  quantum computer at the time of the attack, so follow the platforms there. — seen in:
+  kith-email (IMAP and SMTP over macOS Secure Transport: TLS 1.2 only, kith-email#3),
+  tosijs-encrypt (AES-256 only since 1.1.0), tosijs-platform (the rooms host refused the
+  hybrid behind Debian's Caddy 2.6.2 although its Go 1.24 had ML-KEM: Caddy chose its own
+  curves until 2.10; board #4821)
 
 Findings about an isolation, capability or auth guarantee are adversarially verified
 whatever their severity. The lens records each input class it tried, with the test that
