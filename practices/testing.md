@@ -253,6 +253,13 @@ initialises `_isStarted`, so a group never played reads **`undefined`**. Two rul
   and a drag that paused before letting go committed nothing, since 0.1.0, with every test
   green. If production closes a loop through a hook, the fake closes it too (read the state
   the code writes), and one of the tests holds still for a few frames. — seen in: tosijs-3d-ensemble `0610adf5..8e71d0e8`
+- **A fixture standing in for a real component reproduces its STRUCTURE, and is
+  mutation-checked against the narrowing someone would plausibly make.** A test row
+  labelled "like tosi-field" nested its password field one level shallower than the real
+  component (label > input against label > span > input), so a check narrowed to "a
+  direct child, or a label's child" passed every row while the real field leaked. Copy
+  the real nesting, then break the code in the plausible narrower way and watch the row
+  go red. — seen in: tosijs (v1.10.15..3bcc4ed5, 1.11.0 re-review)
 
 ## Keep test tiers separate; never mix runtimes
 
