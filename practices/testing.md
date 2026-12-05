@@ -680,7 +680,17 @@ answers the way you wait for CI. Don't call these verified until they're answere
 - **Ask only what a person must check.** Their time is the scarcest thing in the loop. A
   test or a browser agent handles geometry, DOM state and console errors. Items are for
   judgement, feel, real devices and real eyes, so a short list gets answered and a long one
-  gets skimmed.
+  gets skimmed. **An item must be checkable by looking and clicking.** tosijs 1.11.0 posted
+  "this doc section is accurate" twice and a console check (add a component, type into it,
+  inspect `describe()`), and three hours went by with nothing answered. The owner: "These
+  really aren't things I can verify easily ... I assume that whether documentation is
+  accurate is covered by reviews and you have tests to verify that the password stuff works."
+  Doc accuracy is the docs lens's job; behaviour you'd need a console to see is pinned by a
+  test and checked in a browser by you. If nothing in a change passes this test, post no list
+  and say why on the card.
+- **Away from this machine, the badge needs the tunnel.** The dev server alone is reachable
+  only from this machine and the LAN. Start `bun run tunnel` as well when you post, or the
+  wait times out on a page the person can't open.
 - **A 👎 is a failing test.** Read the comment and the page schematic attached to the
   answer, fix the problem, and post the item again. A timeout is not a pass; report the item
   as unverified.
