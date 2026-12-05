@@ -53,10 +53,15 @@ only where the owner has said so.
   CHANGELOG: "Licence: Apache-2.0 from this version; earlier versions remain MIT." Replace
   `LICENSE` with [`templates/LICENSE`](../templates/LICENSE), set `"license": "Apache-2.0"`,
   and add `LICENSE-CONTENT` and the README section below if they're missing.
-- **Unless someone else wrote code in it.** Code from outside contributors came in under the
-  old licence, and only they can relicense it. Check `git shortlog -sne`; if anyone other
-  than the owner and the agents appears, ask the owner once, naming them, before changing
-  anything. — seen in: bindinator.js (BSD-3, two outside contributors)
+- **Outside contributors don't stop the switch; they keep their notice.** Code someone else
+  wrote came in under the old licence, and only they can relicense it. Check
+  `git shortlog -sne`. If anyone other than the owner and the agents appears, switch anyway:
+  MIT and BSD let their code sit inside an Apache-2.0 project as long as its notice is kept.
+  Keep the old licence text as `LICENSE-MIT.md` or `LICENSE-BSD.md`, covering the code as of
+  the last release under it, and point to it from `NOTICE` and the README. Apache's patent
+  grant won't cover those earlier contributions; getting the contributors' agreement is the
+  only way to make the whole codebase Apache-only. — seen in: bindinator.js (BSD-3, two
+  outside contributors)
 
 ## Stating it in a repo
 
