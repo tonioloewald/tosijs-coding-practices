@@ -1759,6 +1759,16 @@ tested, not only the happy path. Then the shapes security blockers actually took
 - **The pipeline.** Publish workflows, release scripts and jobs holding `id-token` or
   secrets are security surface: credential isolation, pinned actions, no moving-ref
   checkouts.
+- **Quantum exposure.** Data that must stay secret for years (mail, documents, credentials,
+  stored user data) can be recorded now and decrypted once a quantum computer breaks the
+  key exchange, so ask two things of it. Is the data encrypted with AES-256? AES-128 is the
+  weaker choice, and hashes and HMACs are fine. Does any key exchange or key wrapping we do
+  or choose use a hybrid with ML-KEM (X25519MLKEM768 in TLS, mlkem768x25519 or sntrup761 in
+  SSH), never RSA or elliptic-curve alone? A TLS stack that can't do TLS 1.3 can't offer
+  the hybrid at all. Signatures are less urgent: forging one needs the quantum computer at
+  the time of the attack, so follow the platforms there. — seen in: kith-email (IMAP and
+  SMTP over macOS Secure Transport: TLS 1.2 only, kith-email#3), tosijs-encrypt (AES-256
+  only since 1.1.0)
 
 Findings about an isolation, capability or auth guarantee are adversarially verified
 whatever their severity. The lens records each input class it tried, with the test that
