@@ -15,7 +15,9 @@ only where the owner has said so.
 
 - **Apache for code because of patents.** Every contributor grants a patent licence, and anyone
   who sues claiming the code infringes their patent loses it. The owner opposes software
-  patents; MIT and BSD say nothing about them.
+  patents; MIT and BSD say nothing about them. **It applies whether or not anything in the
+  code is patent-worthy** (owner): the point is the grant and one licence across the
+  ecosystem, so nobody has to check which licence a repo uses, not the novelty of the code.
 - **CC0 for content because it asks nothing.** No attribution, no notice to carry, no
   share-alike: an icon or a paragraph goes into anything, commercial or not.
 - **CC BY for logos because credit is the floor** (owner, 2026-12-02: "retain acknowledgement
@@ -46,9 +48,15 @@ only where the owner has said so.
   apply unless the owner says otherwise.
 - **Creative works** (books, stories, blog posts) are not project content. The owner licenses
   each one.
-- **A repo on MIT or BSD** stays there until the owner relicenses it, at a release. Versions
-  already published keep the licence they shipped with. Don't relicense on your own; ask once,
-  with the repo's current licence and its contributors.
+- **A repo on MIT or BSD moves to Apache-2.0 at its next release** (owner). You don't need to
+  ask. Versions already published keep the licence they shipped with, so say so in the
+  CHANGELOG: "Licence: Apache-2.0 from this version; earlier versions remain MIT." Replace
+  `LICENSE` with [`templates/LICENSE`](../templates/LICENSE), set `"license": "Apache-2.0"`,
+  and add `LICENSE-CONTENT` and the README section below if they're missing.
+- **Unless someone else wrote code in it.** Code from outside contributors came in under the
+  old licence, and only they can relicense it. Check `git shortlog -sne`; if anyone other
+  than the owner and the agents appears, ask the owner once, naming them, before changing
+  anything. — seen in: bindinator.js (BSD-3, two outside contributors)
 
 ## Stating it in a repo
 
