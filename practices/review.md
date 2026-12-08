@@ -1290,7 +1290,9 @@ Detail:
    names: check each against the existing conventions — `handle<Event>`, established
    vocabulary) **Are any words used in inconsistent or confusing ways** relative to what the
    API already means by them? (same scope: a word that means two things across the surface is
-   a finding)
+   a finding) **This judgement can be measured:** for new or renamed names, run cold-read and
+   reach probes on fresh agents ([`grokkability.md`](grokkability.md)). A handful of small
+   agents per name is cheap, and a name most of them misread is a finding with evidence.
 7. **Breaking?** → the four hard conditions below (justified beyond what a deprecation could
    buy · version reflects it · CHANGELOG names exactly what broke · migration notes reachable
    from the artifact). Each is a fact; any missing one is a finding.

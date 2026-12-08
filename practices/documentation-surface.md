@@ -97,8 +97,9 @@ writing, because "not core" quietly becoming "not written down" is a worse failu
 If a name needs a paragraph before anyone can use it correctly, **the paragraph is a symptom**. The
 durable fix is to rename, not to write more prose.
 
-That is measurable rather than arguable. Show a fresh agent the vocabulary with **no descriptions**
-and ask two kinds of question:
+That is measurable rather than arguable. The full method, with more probe kinds and the rules
+for reading results, is [`grokkability.md`](grokkability.md); in short, show a fresh agent the
+vocabulary with **no descriptions** and ask two kinds of question:
 
 - **cold-read** — given only this name, what do you think it does?
 - **reach** — given this task and the bare list of names, which would you use?

@@ -81,6 +81,11 @@ owner must know.
    - **New candidates.** Use a table with these columns: the task, the redundant spelling,
      what it's the same as, uses across the consumers, and notes. Prove "same as" (✔). A
      spelling with a capability the survivor lacks isn't redundant.
+   - **Pick the survivor by what readers reach for, too.** Consumer counts show which
+     spelling won in the code that exists; reach and guess probes (the
+     [`grokkability`](grokkability.SKILL.md) skill) show which one a new reader expects.
+     When they disagree, say so: the survivor is the owner's call, and the name readers
+     guess is usually the one to keep.
    - **Not proposing.** List what looks redundant but stays, each with its reason: settled
      by the owner, a different job, or not worth a break by itself.
    - **Unused, but not redundant.** Exports nobody calls that duplicate nothing. This list
