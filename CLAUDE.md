@@ -52,6 +52,15 @@ row, verify against the project and fix it; update the row's "As of" date whenev
 - Style: terse; bullets over paragraphs; second person imperative ("Run `bun test`");
   relative links only; no dates in prose (version numbers are fine).
 
+## Publishing a skill
+
+- **Always `bun tools/publish-skill.ts <name> --note "<what changed>"`, never
+  `virta skill publish` by hand.** The script ships every file the skill names as
+  `{{skill-dir}}/<file>`; a hand-typed file list dropped `security-surface.ts` from
+  pre-release-review v8–v10, v12, v14 and v15, and every repo's review step 4 failed with
+  "Module not found" (board #4615, #4810).
+- A new skill is a draft until the owner tags its card `custodian:tosijs-coding-practices`.
+
 ## Domain context you need to write good entries
 
 - The stack's core UI model is **observant, not reactive** — static-by-default DOM with
