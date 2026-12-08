@@ -542,6 +542,24 @@ _(dev-loop quirks that haven't earned a cross-project rule yet)_
 - **tosijs-schema** — generate user-facing docs from executable code (`bun examples.ts >
   examples.md` during `pack`) so docs can't drift from real behavior.
 
+## A command line refuses what it doesn't understand
+
+An unknown flag is an error: exit non-zero, name it, and suggest the nearest known flag.
+Never ignore it. `tjs check src --max-warning 0` (one letter short) passed a zero-warning CI
+gate on a tree full of warnings, and `weekly-maintenance.ts --dry-run` (it reads `--dry`)
+wrote to every board for real.
+
+- **Declare every flag once per command, in a table,** and derive the parser, the dispatch
+  and `--help` from it. A test fails on a declared flag the command never reads.
+  `process.argv.includes('--flag')` is the anti-pattern: it ignores every typo. The shared
+  tools use [`tools/args.ts`](../tools/args.ts).
+- **Help and version only as the sole argument, or before the command.** `-v` read anywhere
+  made `tjs check … --max-warnings 0 -v` print the version and exit 0.
+- **A runner's file path ends the tool's own arguments.** Everything after `tool run file`,
+  or after `--`, belongs to the program being run.
+
+— seen in: tjs-lang (0.14.2, #4619), tosijs-coding-practices (#4699)
+
 ## Never `pkill -f` a pattern the whole ecosystem shares
 
 The dev server's identity is its **port**, not its command line. `bun bin/site.ts` is the

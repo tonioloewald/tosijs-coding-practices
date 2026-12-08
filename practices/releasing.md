@@ -1461,6 +1461,12 @@ time (`v0.13.9..c967ec2`):
    GHSA, a consumer pinned to a vulnerable version gets **zero** findings from every automated
    channel, and a deprecation notice only prints on install, which a lockfile'd CI never does.
    File the advisory; it is the only path into the tooling people actually rely on.
+   **When a later release closes a gap the advisory names, move its machine-readable range**
+   (vulnerable `< X+1`, patched `X+1`), not only the prose. Tooling reads the range, so a
+   description-only edit leaves `npm audit` and Dependabot reporting X as clean once the
+   advisory is in the global database. Change every "upgrade to X" and re-read the
+   deprecation strings. It happens after publish, so put it on the checklist of the release
+   that closes the gap. — seen in: tjs-lang (GHSA-q4jm-6mqc-w3g2)
 4. **"No known consumers" is a measurement, not an assumption — and so is its refutation.**
    That sentence justified skipping all of the above, and it shipped inside the published
    tarball, which is reason enough to fix it. But the review "refuted" it with 6,658
