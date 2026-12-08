@@ -22,6 +22,7 @@
 
 import { readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
+import { parseArgs } from './args'
 
 type Project = {
   /** unique text that identifies the row's first cell */
@@ -67,7 +68,7 @@ const NOT_A_ROW = new Set([
   'tonioloewald/static-assets', // has a row, hand-maintained: no package.json to read a version from
 ])
 
-const check = process.argv.includes('--check')
+const check = parseArgs(process.argv.slice(2), { flags: ['--check'] }, 'bun tools/scoreboard.ts [--check]').has('--check')
 const readmePath = join(import.meta.dir, '..', 'README.md')
 const today = new Date().toISOString().slice(0, 10)
 

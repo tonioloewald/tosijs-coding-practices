@@ -27,6 +27,7 @@ import { $ } from 'bun'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
+import { parseArgs } from './args'
 
 export const ATTESTATION_FILE = 'release-attestation.json'
 
@@ -270,19 +271,16 @@ async function attest(cwd: string) {
 
 if (import.meta.main) {
   const cwd = process.cwd()
-  if (process.argv.includes('--verify-shipped')) {
-    const tarball = process.argv[process.argv.indexOf('--verify-shipped') + 1]
-    if (!tarball || tarball.startsWith('--')) {
-      console.error('usage: attest.ts --verify-shipped <tarball>')
-      process.exit(1)
-    }
+  const args = parseArgs(process.argv.slice(2), { flags: ['--verify'], values: ['--verify-shipped'] }, 'attest.ts [--verify | --verify-shipped <tarball>]')
+  const tarball = args.value('--verify-shipped')
+  if (tarball) {
     const error = await verifyShipped(cwd, tarball)
     if (error) {
       console.error(`❌ ${error}`)
       process.exit(1)
     }
     console.log('✅ the tarball CI built contains exactly the files the attestation vouches for')
-  } else if (process.argv.includes('--verify')) {
+  } else if (args.has('--verify')) {
     const { error } = await verifyAttestation(cwd, attestedLanes(cwd))
     if (error) {
       console.error(`❌ attestation: ${error}`)

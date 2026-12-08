@@ -8,10 +8,11 @@
 
 const TAG = 'area:maintenance'
 
+import { parseArgs } from './args'
+
 interface Project { name: string; enrolled: string; retired: string }
 interface Task { num: number; title: string }
 
-const dry = process.argv.includes('--dry')
 
 const virta = (args: string[]): string => {
   const r = Bun.spawnSync(['virta', ...args], { stdout: 'pipe', stderr: 'pipe' })
@@ -42,6 +43,7 @@ The checklist lives in tosijs-coding-practices, practices/cross-project.md "Week
 6. Close with one line per item. Owner decisions go out with a default; publishing stays the owner's.`
 
 if (import.meta.main) {
+  const dry = parseArgs(process.argv.slice(2), { flags: ['--dry'] }, 'bun tools/weekly-maintenance.ts [--dry]').has('--dry')
   const week = weekOf(new Date())
   const projects = enrolledProjects(JSON.parse(virta(['--json', 'project', 'list'])))
   for (const p of projects) {

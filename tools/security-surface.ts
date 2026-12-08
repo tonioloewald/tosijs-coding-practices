@@ -23,6 +23,7 @@
 
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'fs'
 import { dirname, join, relative, sep } from 'path'
+import { parseArgs } from './args'
 
 const CODE_EXT = /\.(m|c)?(t|j)sx?$/
 
@@ -239,17 +240,17 @@ export function exemptionState(e: Exemption | undefined, today = new Date()): 'n
 // ---- CLI: print the surface so a lens (or a person) can read it ----------------------------
 if (import.meta.main) {
   const root = process.cwd()
+  const args = parseArgs(process.argv.slice(2), { values: ['--base', '--entries'] }, 'security-surface.ts [--base <ref>] [--entries a.ts,b.ts]')
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-  const argBase = process.argv.indexOf('--base')
-  let base = argBase > 0 ? process.argv[argBase + 1] : process.env.RELEASE_DOCTOR_BASE
+  let base = args.value('--base') ?? process.env.RELEASE_DOCTOR_BASE
   if (!base) base = (await Bun.$`git describe --tags --abbrev=0 --match v*`.nothrow().quiet().text()).trim()
   if (!base) {
     console.log('security surface: UNKNOWN — no base (no v* tag; pass --base <ref>). The security lens may not fast-exit.')
     process.exit(0)
   }
   const changed = (await Bun.$`git diff --name-only ${base}...HEAD`.nothrow().quiet().text()).split('\n').filter(Boolean)
-  const argEntries = process.argv.indexOf('--entries') // try entries before declaring them
-  const entries: string[] = argEntries > 0 ? process.argv[argEntries + 1].split(',') : pkg.releaseDoctor?.securityEntries ?? []
+  const argEntries = args.value('--entries') // try entries before declaring them
+  const entries: string[] = argEntries ? argEntries.split(',') : pkg.releaseDoctor?.securityEntries ?? []
   const closure = importClosure(entries, root)
   const s = classifySurface(changed, closure, pkg.releaseDoctor?.securityDocs ?? [])
   const lines = addedLines(await Bun.$`git diff -U0 ${base}...HEAD`.nothrow().quiet().text())
