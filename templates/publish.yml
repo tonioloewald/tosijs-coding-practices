@@ -329,8 +329,9 @@ jobs:
     runs-on: ubuntu-latest
     # Includes up to an hour waiting for the human approval.
     timeout-minutes: 75
+    # id-token and nothing else: no checkout, and download-artifact reads this run's artifact
+    # through the Actions runtime, not the contents API. Every other permission is none.
     permissions:
-      contents: read
       id-token: write # mints the OIDC token npm trusted publishing exchanges for publish rights
     outputs:
       approved: ${{ steps.wait.outputs.approved }}
