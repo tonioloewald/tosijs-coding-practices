@@ -140,6 +140,15 @@ jobs:
           # minutes after a publish).
           LATEST_BEFORE=$(curl -fsS -H 'Cache-Control: no-cache' "https://registry.npmjs.org/$NAME" \
             | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s);const has=!!(d.versions&&d.versions[process.argv[1]]);const verify=process.argv[2]==='true';const dry=process.argv[3]==='true';if(has&&dry){console.error('::warning::'+process.argv[1]+' is already published — fine for a dry run, not for a real one')}else if(has&&!verify){console.error('::error::'+process.argv[1]+' is already published — to verify it, run with verify_only');process.exit(1)}if(!has&&verify){console.error('::error::'+process.argv[1]+' is not published — nothing to verify');process.exit(1)}console.log(d['dist-tags'].latest)})" "$VERSION" "${{ inputs.verify_only }}" "${{ inputs.dry_run }}")
+          # >>> maintenance dist-tag (identical in the build and stage jobs; tools/publish-template.test.ts)
+          # A stable version below the current latest is a release on an older line (1.1.1 after
+          # 2.0.0, 2.0.1 after 2.1.0): it goes out as latest-<line>, never latest, or every new
+          # install would move backwards (practices #4833). Below latest in the same minor line
+          # is a downgrade, and is refused.
+          if [ "$DIST_TAG" = latest ] && [ -n "$LATEST_BEFORE" ] && [ "$LATEST_BEFORE" != undefined ]; then
+            DIST_TAG=$(node -e 'const [v,l]=process.argv.slice(1).map(s=>s.split("-")[0].split(".").map(Number));const c=v[0]-l[0]||v[1]-l[1]||v[2]-l[2];if(c>=0)console.log("latest");else if(v[0]!==l[0])console.log("latest-"+v[0]);else if(v[1]!==l[1])console.log("latest-"+v[0]+"."+v[1]);else{console.error("::error::"+process.argv[1]+" is below latest "+process.argv[2]+" in the same minor line: refusing to stage a downgrade");process.exit(1)}' "$VERSION" "$LATEST_BEFORE")
+          fi
+          # <<< maintenance dist-tag
           {
             echo "version=$VERSION"
             echo "name=$NAME"
@@ -335,6 +344,7 @@ jobs:
       # The hash the build job's Pack step recorded. A later build step can't rewrite a step's
       # outputs, so this is the packed bytes' identity even if something after Pack tampered.
       PACKED_INTEGRITY: ${{ needs.build.outputs.integrity }}
+      BUILD_DIST_TAG: ${{ needs.build.outputs.dist_tag }}
     steps:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -403,6 +413,22 @@ jobs:
               ;;
             *) DIST_TAG=latest ;;
           esac
+          # latest as the registry has it now. No -f: a package never published has no latest.
+          LATEST_BEFORE=$(curl -sS -H 'Cache-Control: no-cache' "https://registry.npmjs.org/$NAME" \
+            | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log((JSON.parse(s)['dist-tags']||{}).latest||'')}catch{console.log('')}})")
+          # >>> maintenance dist-tag (identical in the build and stage jobs; tools/publish-template.test.ts)
+          # A stable version below the current latest is a release on an older line (1.1.1 after
+          # 2.0.0, 2.0.1 after 2.1.0): it goes out as latest-<line>, never latest, or every new
+          # install would move backwards (practices #4833). Below latest in the same minor line
+          # is a downgrade, and is refused.
+          if [ "$DIST_TAG" = latest ] && [ -n "$LATEST_BEFORE" ] && [ "$LATEST_BEFORE" != undefined ]; then
+            DIST_TAG=$(node -e 'const [v,l]=process.argv.slice(1).map(s=>s.split("-")[0].split(".").map(Number));const c=v[0]-l[0]||v[1]-l[1]||v[2]-l[2];if(c>=0)console.log("latest");else if(v[0]!==l[0])console.log("latest-"+v[0]);else if(v[1]!==l[1])console.log("latest-"+v[0]+"."+v[1]);else{console.error("::error::"+process.argv[1]+" is below latest "+process.argv[2]+" in the same minor line: refusing to stage a downgrade");process.exit(1)}' "$VERSION" "$LATEST_BEFORE")
+          fi
+          # <<< maintenance dist-tag
+          if [ "$DIST_TAG" != "$BUILD_DIST_TAG" ]; then
+            echo "::error::the dist-tag is now '$DIST_TAG', but the build derived '$BUILD_DIST_TAG' (latest moved since the build?) — refusing to stage"
+            exit 1
+          fi
           {
             echo "tarball=$TARBALL"
             echo "name=$NAME"
@@ -568,7 +594,7 @@ jobs:
               if (tags.latest === version) fail(`a ${distTag} publish is \`latest\``)
               else if (process.env.VERIFY_ONLY !== "true" && tags.latest !== latestBefore)
                 fail(`a ${distTag} publish MOVED latest: ${latestBefore} → ${tags.latest}`)
-              else console.log(`✅ latest is not the prerelease (${tags.latest})`)
+              else console.log(`✅ latest is unchanged (${tags.latest})`)
             }
           ' "$RUNNER_TEMP/packument.json"
 

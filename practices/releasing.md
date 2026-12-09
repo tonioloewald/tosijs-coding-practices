@@ -1111,8 +1111,9 @@ the beta as `latest` and a bare `npm install <pkg>` pulls it. Pair it with
 `gh release create --prerelease`. — seen in: haltija
 
 **In a repo with `publish.yml` this is automatic:** the workflow derives the dist-tag from the
-version (`beta`/`rc`/`alpha`, else `latest`), refuses any other prerelease id, and verifies after
-publishing that a prerelease is not `latest`. The `prepublishOnly` guard below is for repos that
+version (`beta`/`rc`/`alpha`, else `latest`), refuses any other prerelease id, gives a release on
+an older line `latest-<line>` instead of `latest`, and verifies after publishing that `latest`
+didn't move unless it should have. The `prepublishOnly` guard below is for repos that
 still publish by hand.
 
 **Enforce it, because this paragraph did not.** The rule above was here, correct and

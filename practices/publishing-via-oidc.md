@@ -91,7 +91,12 @@ which this one does, so read it as already satisfied rather than as outstanding 
   layout and makes output differ between machines.
 - **The dist-tag is fixed at staging and immutable**, so it is derived from the version:
   `-beta.N` → `beta`, `-rc.N` → `rc`, `-alpha.N` → `alpha`, otherwise `latest`. Any other
-  prerelease id refuses rather than guessing.
+  prerelease id refuses rather than guessing. **A stable version below the current `latest`
+  is a release on an older line** and gets `latest-<major>` (1.1.1 after 2.0.0) or
+  `latest-<major>.<minor>` (2.0.1 after 2.1.0), never `latest`, which would move every new
+  install backwards. Below `latest` in the same minor line is refused as a downgrade. The
+  stage job derives the tag again from the registry and refuses if it changed since the
+  build. — seen in: tosijs-encrypt (1.1.1 after 2.0.0, #4833)
 - **One `publish.yml` per repo; shared logic in scripts.** npm validates the *calling*
   workflow's filename and recommends against reusable workflows (`workflow_call`).
 - **`RELEASE_DOCTOR_PUBLISHING=<tag>`** exempts the tag being published from `release-doctor`'s
