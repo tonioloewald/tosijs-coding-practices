@@ -328,6 +328,41 @@ const buildScript = declaredBuild
         'FAIL',
         `no "## [${version}]" heading — a mention in prose is a forward reference, not an entry`
       )
+    /*
+     * …AND THE LAST RELEASE'S HEADING MUST SURVIVE.
+     *
+     * service-compris 0.8.2's first draft replaced `## 0.8.1` with `## Unreleased`
+     * instead of adding a heading above it, then renamed that to `## 0.8.2`. Every
+     * check here passed: 0.8.2's entry existed, and changelogSection('0.8.2') ran
+     * on into 0.8.1's body, whose own "Breaking" note satisfied the patch check
+     * below. The site published 0.8.1's changes as 0.8.2's (0.8.2 review B1). So
+     * the newest stable tag older than this version must still have its heading.
+     */
+    if (version) {
+      const { out: tagsOut } = await run(['git', 'tag', '--list', 'v*'])
+      const parts = (v: string) => v.split(/[.-]/).slice(0, 3).map(Number)
+      const older = (a: string, b: string) => {
+        const [pa, pb] = [parts(a), parts(b)]
+        for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pa[i] < pb[i]
+        return false
+      }
+      const previous = tagsOut
+        .trim()
+        .split('\n')
+        .map((t) => t.slice(1))
+        .filter((v) => /^\d+\.\d+\.\d+$/.test(v) && older(v, version))
+        .sort((a, b) => (older(a, b) ? 1 : -1))[0]
+      if (previous) {
+        const kept = new RegExp(`^##\\s*\\[?${previous.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\]?(\\s|$)`, 'm')
+        if (kept.test(cl)) add(`changelog keeps ${previous}'s entry`, 'PASS')
+        else
+          add(
+            `changelog keeps ${previous}'s entry`,
+            'FAIL',
+            `no heading for ${previous}, the last release: an edit replaced it instead of adding a heading above it, so ${version}'s entry now runs on into ${previous}'s`
+          )
+      }
+    }
     const section = version ? changelogSection(cl, version) : undefined
     if (section && unmarkedBreakInPatch(version, section))
       add('breaking in a patch', 'WARN', `${version}'s entries say code that passed now fails, with no Breaking marker: mark it, and say why it isn't a minor (releasing.md)`)

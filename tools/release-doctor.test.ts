@@ -31,6 +31,23 @@ const doctor = (dir: string) =>
 const pkg = (version: string) => JSON.stringify({ name: 'x', version, license: 'Apache-2.0' })
 
 describe('release-doctor', () => {
+  test("the last release's CHANGELOG heading must survive the next release's edit (service-compris 0.8.2 B1)", () => {
+    const tagged = (changelog: string) => {
+      const dir = repo({ 'package.json': pkg('0.3.0'), 'CHANGELOG.md': '## [0.3.0]\n\n- First.\n' })
+      const git = (...args: string[]) => Bun.spawnSync(['git', ...args], { cwd: dir })
+      git('tag', 'v0.3.0')
+      writeFileSync(join(dir, 'package.json'), pkg('0.3.1'))
+      writeFileSync(join(dir, 'CHANGELOG.md'), changelog)
+      git('commit', '-qam', 'release: 0.3.1')
+      return doctor(dir)
+    }
+    const replaced = tagged('## [0.3.1]\n\n- Second.\n\n- First.\n')
+    expect(replaced).toContain('✅ changelog entry for 0.3.1')
+    expect(replaced).toContain("❌ changelog keeps 0.3.0's entry")
+    const added = tagged('## [0.3.1]\n\n- Second.\n\n## [0.3.0]\n\n- First.\n')
+    expect(added).toContain("✅ changelog keeps 0.3.0's entry")
+  })
+
   test('a patch whose entries say code now fails warns unless it is marked Breaking (#4635)', () => {
     const unmarked = doctor(repo({ 'package.json': pkg('0.3.1'), 'CHANGELOG.md': '## [0.3.1]\n\n- A dotted key is now refused.\n' }))
     expect(unmarked).toContain('✅ changelog entry for 0.3.1')

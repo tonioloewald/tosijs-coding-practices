@@ -579,6 +579,52 @@ from the live playground, teaching a construct that had become a hard error.
 The allowlist is the design: it forces the question "is this document teaching or recording?"
 every time, which is exactly the distinction that goes wrong. — seen in: tjs-lang
 
+## What a failure tells the caller: what it can act on, and nothing about the rules
+
+**The owner's rule (2026-12-09):** "the key principle is not to expose our security rules to
+someone who is violating them." An answer that explains a refusal teaches the caller the rules
+it is breaking. A message written for one privileged case tells anyone who reads the shipped
+strings that such accounts exist.
+
+- **An unsigned caller's failed request gets one answer, whatever went wrong.** Malformed or
+  hostile input, a refusal by the rules, a crash and a missing thing all look the same: a
+  generic error or not-found. The owner: an untrusted caller "shouldn't be able to tell if they
+  crashed something or were violating access rules or the thing doesn't exist."
+- **A legitimate request gets its legitimate answer.** If the public may list songs, a query
+  for a song that isn't there says so. A string that looks like SQL injection gets the generic
+  answer, never "that is illegal SQL injection" (the owner's example).
+- **A signed-in caller gets what it can act on, and nothing more.** That means an expired code,
+  a limit it can meet, or a field to fix in its own data. A signed-in caller isn't untrusted,
+  but a server's own words (an exception, a stack, a fetch error) are not something it can act
+  on. Keep those as the error's detail, for code only.
+- **Never, to anyone:**
+  - a role or privilege, or which account holds one;
+  - which rule refused;
+  - whether an address has an account;
+  - the host's configuration (a setting's or secret's name);
+  - an internal error's text.
+- **No special message for a privileged case, even a generic one.** Fold it into the
+  endpoint's ordinary refusal, with the same status, code and text. A distinct answer tells a
+  client holding a stolen session that the account is privileged.
+- **An app's strings are public.** The bundle and its translation table ship to every device
+  and the website, so a string is disclosed even if only the owner would ever see it on screen.
+- **The detail goes to the server's log,** and the owner's own tools.
+- **Relaxing this is explicit.** A public form may show an anonymous visitor its validation
+  problems because its configuration says so, never by default, and never for the never-list
+  above.
+
+**Enforce it with a test that enumerates, not with care.** The platform first patched it one
+site at a time, and its review found a sibling site 25 lines below a fixed one, still passing
+`e.message` through. The guard is a test that parses every answer site (`fail(`, `.json(`,
+`.send(`) and fails on an interpolated error message, a role name in a literal, a setting-shaped
+token or a held-role list. Sanctioned sites go on an allowlist with reasons, and the test has a
+self-test. See "A fix applied at one site is not applied" below, and the review's security lens
+("Closed set").
+
+— seen in: service-compris v0.8.1..7cfb1c6 (D35, #5061; the answer-doors test is #5070); the
+podcast app (generic refusals, role words removed from its string table); tosijs-coding-practices
+#5062.
+
 ## Project-specific practices
 
 ### kith-email
@@ -618,6 +664,9 @@ past nine-lens reviews repeatedly. Instances, all shipped:
 - a write boundary adopted by one of five call sites in the same file
 - a symlink guard that checked the LEAF but not the directories above it
 - a CHANGELOG claiming a fix for a whole file when one test in it had changed
+- (service-compris 0.8.2) a fix that stopped one catch in a handler passing `e.message` to the
+  caller, while the catch 25 lines below in the same handler still passed its own through. A
+  fix for a disclosure class sweeps every answer site in the handler, then the file.
 
 **Why review does not reliably catch it.** The diff is *correct*. Nothing in the changed
 lines is wrong; the defect is in the lines that were not changed, often in a file the diff

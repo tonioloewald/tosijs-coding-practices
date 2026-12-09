@@ -1702,6 +1702,14 @@ tested, not only the happy path. Then the shapes security blockers actually took
   only pins the doors someone already found: tjs-lang closed own-`__proto__` routes one at a
   time and the next review found another (a custom atom's return, regex named groups). What
   held was `guest-key-writes.test.ts` scanning `src/vm` for every native that creates a key.
+- **What an answer discloses.** Does any answer, error or success, name a role or who holds
+  one, say which rule refused, reveal whether an account or a thing exists, name a setting, or
+  pass on an internal error? Does a privileged caller get a different answer from anyone
+  else's? Do an unsigned caller's failures differ from one another? (code-quality.md, "What a
+  failure tells the caller".) A remediation of this class sweeps every answer site in the
+  handler and file, not the one the finding named. service-compris 0.8.2's fix left a sibling
+  catch 25 lines below still passing `e.message` through. At the second instance, the finding
+  is the answer-doors test.
 - **Cost before the meter.** What runs before any budget, fuel or cap applies, and is it
   linear in attacker-controlled size? Parsers, scanners, memos, regex constants, nesting
   depth. Blocked nine rounds of one release; closed only when the VM admitted ASTs and the
