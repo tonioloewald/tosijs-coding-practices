@@ -60,6 +60,8 @@ row, verify against the project and fix it; update the row's "As of" date whenev
   pre-release-review v8–v10, v12, v14 and v15, and every repo's review step 4 failed with
   "Module not found" (board #4615, #4810).
 - A new skill is a draft until the owner tags its card `custodian:tosijs-coding-practices`.
+- A skill with assets is a flat folder, `tools/<name>/SKILL.md` plus its files; the script
+  ships the whole folder.
 
 ## Domain context you need to write good entries
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
-import { skillFiles, withLocalImports } from './publish-skill'
+import { folderFiles, skillFiles, withLocalImports } from './publish-skill'
 
 describe('publish-skill', () => {
   test('reads each {{skill-dir}} file once', () => {
@@ -13,6 +13,15 @@ describe('publish-skill', () => {
     for (const f of readdirSync(import.meta.dir).filter((f) => f.endsWith('.SKILL.md')))
       for (const named of skillFiles(readFileSync(join(import.meta.dir, f), 'utf8')))
         expect(`${f} → ${named}: ${existsSync(join(import.meta.dir, named))}`).toBe(`${f} → ${named}: true`)
+  })
+
+  test('a folder skill is flat, and every file its text names is in the folder', () => {
+    for (const d of readdirSync(import.meta.dir).filter((d) => existsSync(join(import.meta.dir, d, 'SKILL.md')))) {
+      const dir = join(import.meta.dir, d)
+      const files = folderFiles(dir)
+      for (const named of skillFiles(readFileSync(join(dir, 'SKILL.md'), 'utf8')))
+        expect(`${d} → ${named}: ${files.includes(named)}`).toBe(`${d} → ${named}: true`)
+    }
   })
 
   test('a shipped script brings the local modules it imports, and not their tests', () => {

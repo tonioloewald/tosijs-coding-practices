@@ -3,13 +3,13 @@
 Tonio's products (tosijs, tosijs-3d, Virta, ...) share a mascot: a cute boxy owl. Each product
 logo puts the owl in a product-specific scene. Read this whenever the SVG contains the owl.
 
-## Assets in `assets/`
+## Assets (in the skill folder)
 | file | what it is |
 |---|---|
 | `tosi-animator-reference.json` | Original 10 s animation by a hired animator (owl flies in, lands, blinks and looks around, takes off). The motion vocabulary to reuse. Already public: tosijs.net serves it as `tosi.json`. |
 | `tosi-platform-day.svg` | Owl flying in a day sky (sun, cloud). Its **wings are drawn as arms with mitten hands** — use them whenever the owl needs to hold, catch, push or grab. |
 | `tosi-3d-favicon.svg` | tosijs-3d logo: owl wearing pink VR goggles, standing inside a teal wireframe cube (24-unit viewBox). |
-| `tosi-owl-vr.json` | Finished 20 s tosijs-3d animation built by `examples/build_owl_vr.py`. |
+| `tosi-owl-vr.json` | Finished 20 s tosijs-3d animation built by `build_owl_vr.py`. |
 
 ## Owl geometry (owl space = 48-unit scale)
 Favicon logos are 24-unit viewBoxes: owl space = 2 x favicon units. The platform-day SVG is

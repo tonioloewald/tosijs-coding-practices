@@ -1,7 +1,7 @@
 """Small toolkit for generating Lottie (bodymovin) JSON from Python.
 
 Import from a build script:
-    import sys; sys.path.insert(0, "<skill>/scripts"); from lottie_lib import *
+    import sys; sys.path.insert(0, "{{skill-dir}}"); from lottie_lib import *
 
 Contents
   easing presets ........ EASE SNAP OUTQ INQ LIN FAST HOLD

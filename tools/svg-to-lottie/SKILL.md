@@ -10,18 +10,18 @@ SVG as a rig of layers in a **Python build script** (never hand-edited JSON — 
 many times), borrow motion from any reference Lottie the person already has, and **render
 frames and look at them** at every step. The JSON is only trustworthy once you've seen it play.
 
-Everything here is in the skill folder:
-- `scripts/lottie_lib.py` — helpers for building Lottie from Python (properties, shapes,
+Everything is in the skill folder, `{{skill-dir}}`:
+- `lottie_lib.py` — helpers for building Lottie from Python (properties, shapes,
   layers, SVG import, keyframe transplant, IK arm, blinks, squashes, floats).
-- `scripts/inspect_lottie.py` — summarise a Lottie's rig and timing.
-- `scripts/render_lottie.py` — render frames (and the source SVG) with headless Chrome + lottie-web.
-- `scripts/contact_sheet.py`, `scripts/frame_diff.py` — review and verify renders.
-- `scripts/preview.py` — full-length MP4 (and GIF) preview.
-- `references/techniques.md` — rigging and motion patterns (read before building).
-- `references/lottie-format.md` — format facts and SVG-conversion gotchas.
-- `references/tosi-owl.md` — the tosijs owl family: geometry, the animator's timing, house style.
-- `examples/build_owl_vr.py` — complete worked build (20 s, arms, props, swaps); `assets/`
-  holds its inputs and output.
+- `inspect_lottie.py` — summarise a Lottie's rig and timing.
+- `render_lottie.py` — render frames (and the source SVG) with headless Chrome + lottie-web.
+- `contact_sheet.py`, `frame_diff.py` — review and verify renders.
+- `preview.py` — full-length MP4 (and GIF) preview.
+- `{{skill-dir}}/techniques.md` — rigging and motion patterns (read before building).
+- `{{skill-dir}}/lottie-format.md` — format facts and SVG-conversion gotchas.
+- `{{skill-dir}}/tosi-owl.md` — the tosijs owl family: geometry, the animator's timing, house style.
+- `{{skill-dir}}/build_owl_vr.py` — complete worked build (20 s, arms, props, swaps); its inputs and
+  output (`tosi-*.svg`, `tosi-*.json`) are in the same folder.
 
 Setup (once per machine), in a virtual environment rather than the system Python:
 ```bash
@@ -41,12 +41,12 @@ background (default transparent), size. Ask only for what's missing, and ask bef
 building when the story is genuinely open, because a 20-second animation is expensive to
 redo.
 
-If the SVG contains the **tosijs owl**, read `references/tosi-owl.md` now: it has the rig,
-the animator's beats and Tonio's preferences, and `assets/` has the arm-wing source.
+If the SVG contains the **tosijs owl**, read `{{skill-dir}}/tosi-owl.md` now: it has the rig,
+the animator's beats and Tonio's preferences, and `{{skill-dir}}/tosi-platform-day.svg` is the arm-wing source.
 
 Then look before planning:
 ```bash
-S=<skill-dir>/scripts
+S={{skill-dir}}
 python3 $S/render_lottie.py ref.json ref_frames --step 8 --size 128 --svg logo.svg
 python3 $S/contact_sheet.py ref_frames ref_sheet.png
 python3 $S/inspect_lottie.py ref.json          # hierarchy, key times, eases
@@ -63,14 +63,14 @@ Write the story as a frame table (30 fps unless the reference says otherwise) an
 rig: which parts are layers, where each pivot is, what's parented to what, and the z-order
 for the *whole* story (layer order can't change mid-animation; things that must swap depth
 or change parent need two copies). For anything non-trivial — new props, limbs that grab
-things, a scene that appears — skim `references/techniques.md`; most problems have a known
+things, a scene that appears — skim `{{skill-dir}}/techniques.md`; most problems have a known
 pattern there (held props, swaps, tuck-by-scale, shape-morph squash, parallax head turns).
 
 ## 3. Build
 
-Write one build script, structured like `examples/build_owl_vr.py`:
+Write one build script, structured like `{{skill-dir}}/build_owl_vr.py`:
 ```python
-import sys; sys.path.insert(0, "<skill-dir>/scripts")
+import sys; sys.path.insert(0, "{{skill-dir}}")
 import lottie_lib; from lottie_lib import *
 lottie_lib.DEFAULT_OP = OP
 shapes = load_svg("logo.svg", f=lambda x, y: (2*x - OX, 2*y - OY))   # into character space

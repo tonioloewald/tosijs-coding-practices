@@ -3,7 +3,7 @@
 panels appear, it pulls one panel over to look at it and puts it back, then everything
 reverses and it flies off.  20 s loop, 48x48 @30fps, transparent.
 
-What it demonstrates (see references/techniques.md):
+What it demonstrates (see techniques.md):
   * rest pose rebuilt from the logo SVG so standing frames match the logo exactly
   * flight / landing / take-off keyframes transplanted from an animator's Lottie
   * arm-wings from a second SVG driven by ik_arm() with a sliding shoulder
@@ -18,11 +18,11 @@ usage: python3 build_owl_vr.py [ASSETS_DIR] [OUT_JSON]
 import json, math, sys, copy, os
 import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
+sys.path.insert(0, HERE)
 import lottie_lib
 from lottie_lib import *
 
-ASSETS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "assets")
+ASSETS = sys.argv[1] if len(sys.argv) > 1 else HERE
 OUT = sys.argv[2] if len(sys.argv) > 2 else "tosi-owl-vr.json"
 OLD_JSON = os.path.join(ASSETS, "tosi-animator-reference.json")
 FAV_SVG = os.path.join(ASSETS, "tosi-3d-favicon.svg")

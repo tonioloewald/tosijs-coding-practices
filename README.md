@@ -144,7 +144,7 @@ or **Cloudflare Pages / R2** as appropriate. Full detail: [`practices/00-stack.m
 | Adding a dependency, or building/using a security gate | [`practices/dependencies.md`](practices/dependencies.md) — a gate must never report a pass it didn't earn |
 | Reviewing code (a diff, a PR, or the nine-lens pre-release review) | [`practices/review.md`](practices/review.md) |
 | Planning a cleanup: a leaner, simpler library that is easier to learn | [`tools/lean-plan.SKILL.md`](tools/lean-plan.SKILL.md) |
-| Animating an icon, logo or the tosijs owl as a Lottie | [`tools/svg-to-lottie/SKILL.md`](tools/svg-to-lottie/SKILL.md) (the owner's account skill; this is its source) |
+| Animating an icon, logo or the tosijs owl as a Lottie | [`tools/svg-to-lottie/SKILL.md`](tools/svg-to-lottie/SKILL.md) |
 | Testing whether readers get an API, its names or its docs right (grokkability) | [`practices/grokkability.md`](practices/grokkability.md); run it with [`tools/grokkability.SKILL.md`](tools/grokkability.SKILL.md) |
 | Writing docs, or fighting doc drift | [`practices/development.md`](practices/development.md) "Agent-facing docs travel with the code" — deeper, **experimental** proposals in [`practices/documentation-surface.md`](practices/documentation-surface.md) (evidenced parts being promoted per `reviews/2026-09-practices-audit.md` D7) |
 | Cutting a release / publishing | [`practices/releasing.md`](practices/releasing.md) |

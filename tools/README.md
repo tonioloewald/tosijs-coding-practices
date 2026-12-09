@@ -4,11 +4,10 @@ Executable versions of the practices in this repo.
 
 ## `svg-to-lottie/` — animate an icon or logo as a Lottie
 
-A folder skill: SKILL.md, Python scripts, references and the tosijs owl's assets. It isn't
-published through virta (virta stores a skill's files flat); it's the owner's account skill,
-and this folder is its versioned source. After changing it, zip the folder's contents with
-the folder name as the top level (`svg-to-lottie/SKILL.md`, …) into `svg-to-lottie.skill` and
-hand that to the owner to upload. The owl logos are CC BY 4.0 like every logo of ours
+A folder skill: SKILL.md beside its Python scripts, references and the tosijs owl's assets,
+all in one flat folder (virta stores a skill's files under plain names, so no subfolders).
+Publish it like any other: `bun tools/publish-skill.ts svg-to-lottie --note "…"` ships every
+file in the folder. The owl logos are CC BY 4.0 like every logo of ours
 ([`licensing.md`](../practices/licensing.md)); the animator's reference animation is already
 public (tosijs.net serves it as `tosi.json`).
 
