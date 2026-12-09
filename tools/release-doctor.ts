@@ -354,7 +354,14 @@ const buildScript = declaredBuild
         .sort((a, b) => (older(a, b) ? 1 : -1))[0]
       if (previous) {
         const kept = new RegExp(`^##\\s*\\[?${previous.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\]?(\\s|$)`, 'm')
+        /*
+         * A CHANGELOG that is an index, with one page per version
+         * (`changelog/v<version>.md`, as tosijs-3d keeps it), names only the
+         * latest release; there the last release's entry survives as its page.
+         */
+        const page = join(process.cwd(), 'changelog', `v${previous}.md`)
         if (kept.test(cl)) add(`changelog keeps ${previous}'s entry`, 'PASS')
+        else if (existsSync(page)) add(`changelog keeps ${previous}'s entry`, 'PASS', `its own page, changelog/v${previous}.md`)
         else
           add(
             `changelog keeps ${previous}'s entry`,

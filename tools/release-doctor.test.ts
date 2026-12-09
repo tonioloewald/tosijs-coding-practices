@@ -48,6 +48,27 @@ describe('release-doctor', () => {
     expect(added).toContain("✅ changelog keeps 0.3.0's entry")
   })
 
+  test("a CHANGELOG index with one page per version keeps the last release as its page (tosijs-3d)", () => {
+    const dir = repo({
+      'package.json': pkg('0.3.0'),
+      'CHANGELOG.md': '## 0.3.0\n\nThe latest release. See [0.3.0](/v0.3.0/).\n',
+      'changelog/v0.3.0.md': '# 0.3.0\n\n- First.\n',
+    })
+    const git = (...args: string[]) => Bun.spawnSync(['git', ...args], { cwd: dir })
+    git('tag', 'v0.3.0')
+    writeFileSync(join(dir, 'package.json'), pkg('0.3.1'))
+    writeFileSync(join(dir, 'CHANGELOG.md'), '## 0.3.1\n\nThe latest release. See [0.3.1](/v0.3.1/).\n')
+    mkdirSync(join(dir, 'changelog'), { recursive: true })
+    writeFileSync(join(dir, 'changelog/v0.3.1.md'), '# 0.3.1\n\n- Second.\n')
+    git('add', '-A')
+    git('commit', '-qm', 'release: 0.3.1')
+    const out = doctor(dir)
+    expect(out).toContain("✅ changelog keeps 0.3.0's entry")
+    // Without the page it is still the replaced-heading mistake.
+    rmSync(join(dir, 'changelog/v0.3.0.md'))
+    expect(doctor(dir)).toContain("❌ changelog keeps 0.3.0's entry")
+  })
+
   test('a patch whose entries say code now fails warns unless it is marked Breaking (#4635)', () => {
     const unmarked = doctor(repo({ 'package.json': pkg('0.3.1'), 'CHANGELOG.md': '## [0.3.1]\n\n- A dotted key is now refused.\n' }))
     expect(unmarked).toContain('✅ changelog entry for 0.3.1')
