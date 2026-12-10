@@ -641,7 +641,8 @@ Publish a bundler-friendly ESM build **and** a self-contained build, plus types:
 - **IIFE** (`dist/index.js`) with everything bundled — a plain `<script>` / CDN page gets a
   zero-build global (`globalThis.tosijs*`). — seen in: tosijs, tosijs-product, tosijs-editor
 - **`.d.ts`** via `tsc --emitDeclarationOnly` (or `emitLibrary:true` in the site config, which
-  runs tsc for you so there's no separate invocation to forget). — seen in: react-tosijs, tosijs-product, tosijs-editor, tosijs-3d, haltija
+  runs tsc for you so there's no separate invocation to forget; `libraryBundle`, below, does
+  the bundled ESM and the declarations in one option). — seen in: react-tosijs, tosijs-product, tosijs-editor, tosijs-3d, haltija
 - Wire all of this in the `package.json` `exports` map with `import`/`require`/`browser`/`types`
   conditions so each consumer resolves the right file. — seen in: tosijs-schema, tosijs-editor, react-tosijs
 
@@ -667,6 +668,14 @@ passes it through and bundlers resolve it fine, so it is correct everywhere and 
 tests, games — so the one consumer that would notice is the one nobody runs. Bundling hides it
 entirely, which is why `tosijs` has never hit it despite 293 extensionless imports in its
 source. — seen in: tosijs-3d-ensemble (shipped it three times), tosijs-3d (394 in `dist`)
+
+**In a project whose site is built by tosijs-ui, bundle the library with `libraryBundle`**
+(`{ entries: ['src/index.ts', …] }`, tosijs-ui 1.15.4, tosijs-ui#169): bun bundles the entries
+with splitting, tsc emits declarations only, and the build fails if `dist/` keeps an
+extensionless relative import. `emitLibrary` / `libraryTsconfig` run a bare per-file `tsc` and
+only warn; choose them only for a deliberately per-file build, and then the rules below apply.
+— seen in: tosijs-virta 0.1.0 (a `libraryTsconfig` dist Node could not load; it wrote its own
+`libraryBuild` before `libraryBundle` existed)
 
 Two things make it stick:
 
