@@ -1435,8 +1435,13 @@ tjs-lang (test-lane + `audit-exemptions.ts`)
   in every table and list and the bad value tried in each position**: one record never runs a
   sort, a find or a comparison, and a one-record fixture passed while a second show without a title
   stopped an app opening. Call every reader the code has (all its functions less a named list of
-  the ones that change it, each name checked to exist), not a hand-picked few. — seen in: a
-  closed-source app's re-reviews (2026-12-13, its range fbb83c1..d89540a) Stronger still where the language allows it: key the
+  the ones that change it, each name checked to exist), not a hand-picked few. Persisted state is
+  outside data too: generate the stored-state test from the code's own store reads (each table and
+  key, each member, every value), including values whose conversion throws (`{ toString: 1 }`:
+  read a stored number by its kind, never `Number()` it). And a range check on times belongs on
+  outside data only: run the round trips under a clock wrong both ways and put right, so the
+  device's own records are never judged by its own clock. — seen in: a closed-source app's
+  re-reviews (2026-12-13, its range fbb83c1..3f55725; two of its blockers were fixes to minors) Stronger still where the language allows it: key the
   allowlist by the options TYPE (`{ [K in keyof Required<Opts>]: Kind }`), so a member added
   without a classification fails to compile — a runtime test cannot do that. And **the set a
   check walks must equal the set the read resolves**: `Object.entries` walks own enumerable
