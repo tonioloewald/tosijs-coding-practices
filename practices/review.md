@@ -606,8 +606,15 @@ dictionaries with no prototype (`Object.create(null)`; structured clone and spre
 ordinary objects, so wrap again where they are read). **Pin it with a generated test, not a hand
 list**: every name in `Object.getOwnPropertyNames(Object.prototype)` (and `Function.prototype`
 where a value can be a function) as a key at every level the code indexes, through the whole
-round trip, asserting nothing was added to Object.prototype or to anything hanging off it. The
-lens asks, for every new table in a diff: what indexes it, and can a body spell `constructor`?
+round trip, asserting nothing was added to Object.prototype or to anything hanging off it. **And
+then the values.** Its next re-review blocked a third time, on a `null` where the code expected a
+record: a library file holding one stopped the app opening. Keys and values are one lesson: the
+outside document's shape was trusted. Shape every record as it is read, from one schema written as
+examples (keep a member of the example's kind, leave out any other, leave out what is no record),
+guard every path that takes a document in so none can stop the app, and generate the hostile input
+over keys AND values at every slot, the slots taken from the schema rather than listed by hand.
+The lens asks, for every new table in a diff: what indexes it, and can a body spell `constructor`?
+And for every document read from outside: is each value checked for its kind before it is used?
 
 **A rule a diff adds needs a gate step for every path the rule names, and a refusal needs its
 recovery in the same diff.** "Every command answers `--help` before touching anything"
