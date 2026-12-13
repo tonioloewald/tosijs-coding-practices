@@ -73,6 +73,14 @@ its 0.4.0 review with all three still saying 0.3.x (M7), now pinned by
 
 **Prose keeps what humans are good at** — judgement, rationale, when-not-to. Lists are not that.
 
+**A public page that names a way through the UI is tested against the UI's labels.** "Open
+**Settings › Cloud › Delete your Cloud account**" is a claim a reader acts on: a test reads every
+bold `A › B` path in the site's pages and holds each step to the strings table (a trailing … off),
+listing other apps' menus apart. It checks each step is a label, not that the steps follow one
+another, so a moved screen still needs a read. In one app a store-listed deletion page and a
+switching guide both drifted within a day of a UI move. — seen in: a closed-source app's review
+(2026-12-13, its range dbfc3aa..e8f7d33)
+
 ### 2. Mark what belongs on the CORE discovery surface, in the same place
 
 Every project has surfaces that are read *always* (an agent skill/prompt, `llms.txt`, a README's

@@ -203,6 +203,17 @@ tosijs-ui, the 2026-09 review-economics audit
   SwiftShader rendered two `/fights/` tabs for 22h at ~1100% CPU, load average ~20, after its
   session moved on; a hung tosijs-3d `xr-emulate.ts` had attached to it on the same port)
 
+## Scripts that change a device pick it in one place: an emulator unless one is named
+
+A script that installs, uninstalls or reconfigures a device (screenshots, in-app checks) takes the
+device from one picker: the one named (`ANDROID_SERIAL`), else an emulator, else it refuses,
+naming what is attached. Never "the only device attached": with just the owner's phone plugged in,
+that is the phone, and a debug build that shares the store's id uninstalls the store app and its
+data. Read what the script changes first (night mode, rotation, demo mode) and give it back on any
+exit. A test holds every such script to the picker. In one app the rule existed once and was
+written a second, unsafe way in the two scripts that uninstall. — seen in: a closed-source app's
+review (2026-12-13, its range dbfc3aa..e8f7d33)
+
 ## Fan-out agent work: serialize understanding, pilot the harness, isolate the fleet
 
 When a task is big enough to spread across many agents (a port, a migration, an

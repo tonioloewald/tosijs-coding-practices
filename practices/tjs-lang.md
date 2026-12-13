@@ -181,6 +181,19 @@ compile-time; it is that **intent gets written somewhere it can be falsified.**
 - **Ship throw vs. monadic as separate subpath exports** rather than a runtime flag:
   build `module.debug.js` (throws type errors) and `module.safe.js` (returns monadic errors)
   from twin entry files that differ only in `globalThis.__tjs` config. — seen in: tosijs
+- **In an app, a refusal nobody reads is silent, so make something read them.** A refused call
+  returns its error, and code that ignores the result carries on: every dialog with answers in an
+  app did nothing for a day, with every gate green. A bundle built with the plugin installs no
+  runtime, so the prelude neither logs nor records refusals (tjs-lang #5205): call
+  `installRuntime()` then `configure({ logTypeErrors: true })` in the entry module's body. Then
+  **every in-app or device check fails on a recorded refusal** (`errors()` before its "done"),
+  with a positive control (a refusal made on purpose at start must be recorded), and one test
+  starts the whole app and opens what a listener opens, failing on any refusal.
+- **Moving a function out of a closure turns its checks on** (only module-level functions are
+  checked, tjs-lang #5183), so a refactor that "only moved code" can refuse a caller. Try each
+  moved function with what its callers pass. A `null` member in an example means null alone
+  (a bare `null` default means any value: #5204). — seen in: a closed-source app's review
+  (2026-12-13, its range dbfc3aa..e8f7d33)
 
 ## The sandboxed VM (AJS): atoms, effects, capabilities
 
