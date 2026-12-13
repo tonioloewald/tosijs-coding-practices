@@ -1440,8 +1440,13 @@ tjs-lang (test-lane + `audit-exemptions.ts`)
   key, each member, every value), including values whose conversion throws (`{ toString: 1 }`:
   read a stored number by its kind, never `Number()` it). And a range check on times belongs on
   outside data only: run the round trips under a clock wrong both ways and put right, so the
-  device's own records are never judged by its own clock. — seen in: a closed-source app's
-  re-reviews (2026-12-13, its range fbb83c1..3f55725; two of its blockers were fixes to minors) Stronger still where the language allows it: key the
+  device's own records are never judged by its own clock; and cover each PAIR of the device's own
+  events that a merge orders by time (unfollow then follow again, choose then unfollow), not one
+  event alone: order them by what the store holds (a follow stamped later than the removal it
+  undoes), never by the clock. "Generated from the code's own store reads" means recorded or
+  parsed from the code, failing for a read with no row, not a list typed by hand. — seen in: a
+  closed-source app's re-reviews (2026-12-13, its range fbb83c1..896d920; two of its blockers
+  were fixes to minors) Stronger still where the language allows it: key the
   allowlist by the options TYPE (`{ [K in keyof Required<Opts>]: Kind }`), so a member added
   without a classification fails to compile — a runtime test cannot do that. And **the set a
   check walks must equal the set the read resolves**: `Object.entries` walks own enumerable
