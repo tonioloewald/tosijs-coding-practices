@@ -596,8 +596,18 @@ or the wire that indexes a plain object reaches `constructor`, `__proto__`, `has
 — truthy, not the row you meant. `Object.hasOwn` / a `Map` / a `Set`, never `table[name]`.
 Seen in: tosijs-virta 0.5.0 — the verb table (first review) and then, in the remediation
 of its own security blocker, the markdown tag allowlist (`<constructor style=…>` threw
-mid-render and the pane showed the previous task's body). The lens asks, for every new
-table in a diff: what indexes it, and can a body spell `constructor`?
+mid-render and the pane showed the previous task's body). Seen again in a closed-source app's
+review (2026-12-13, its range dbfc3aa..fbb83c1): a library file wrote onto Object.prototype
+through `merged.progress[feed] ??= {}`; the fix refused `__proto__`, `constructor` and
+`prototype`, and the re-review blocked again on `hasOwnProperty`, where `??=` kept the inherited
+builtin and the next write landed on `Object.prototype.hasOwnProperty.call`. A deny-list of names
+cannot close this: merge in `Map`s over own entries, and write tables keyed by outside text as
+dictionaries with no prototype (`Object.create(null)`; structured clone and spread give back
+ordinary objects, so wrap again where they are read). **Pin it with a generated test, not a hand
+list**: every name in `Object.getOwnPropertyNames(Object.prototype)` (and `Function.prototype`
+where a value can be a function) as a key at every level the code indexes, through the whole
+round trip, asserting nothing was added to Object.prototype or to anything hanging off it. The
+lens asks, for every new table in a diff: what indexes it, and can a body spell `constructor`?
 
 **A rule a diff adds needs a gate step for every path the rule names, and a refusal needs its
 recovery in the same diff.** "Every command answers `--help` before touching anything"

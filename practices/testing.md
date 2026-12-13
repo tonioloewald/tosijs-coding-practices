@@ -1427,7 +1427,9 @@ tjs-lang (test-lane + `audit-exemptions.ts`)
   genuinely enforced with a passing AND failing case (src/schema.test.ts's ENFORCED_KEYWORDS
   table is the copyable template). Prototype-named keys (`constructor`, `toString`,
   `__proto__`) belong in every gate's refused-input tests — key membership must use
-  `Object.hasOwn`, since `in` walks the prototype chain. Stronger still where the language allows it: key the
+  `Object.hasOwn`, since `in` walks the prototype chain. Generate those keys rather than listing
+  them: every name of `Object.prototype` (and `Function.prototype`), at every level, through the
+  whole round trip (review.md, "Any lookup keyed by untrusted text is own-property only"). Stronger still where the language allows it: key the
   allowlist by the options TYPE (`{ [K in keyof Required<Opts>]: Kind }`), so a member added
   without a classification fails to compile — a runtime test cannot do that. And **the set a
   check walks must equal the set the read resolves**: `Object.entries` walks own enumerable
