@@ -1429,7 +1429,14 @@ tjs-lang (test-lane + `audit-exemptions.ts`)
   `__proto__`) belong in every gate's refused-input tests — key membership must use
   `Object.hasOwn`, since `in` walks the prototype chain. Generate those keys rather than listing
   them: every name of `Object.prototype` (and `Function.prototype`), at every level, through the
-  whole round trip (review.md, "Any lookup keyed by untrusted text is own-property only"). Stronger still where the language allows it: key the
+  whole round trip (review.md, "Any lookup keyed by untrusted text is own-property only"). Then
+  the VALUES the same way: every kind JSON carries (and a time past any clock, a fraction where a
+  whole number belongs) at every slot, the slots taken from the schema, **with at least two records
+  in every table and list and the bad value tried in each position**: one record never runs a
+  sort, a find or a comparison, and a one-record fixture passed while a second show without a title
+  stopped an app opening. Call every reader the code has (all its functions less a named list of
+  the ones that change it, each name checked to exist), not a hand-picked few. — seen in: a
+  closed-source app's re-reviews (2026-12-13, its range fbb83c1..d89540a) Stronger still where the language allows it: key the
   allowlist by the options TYPE (`{ [K in keyof Required<Opts>]: Kind }`), so a member added
   without a classification fails to compile — a runtime test cannot do that. And **the set a
   check walks must equal the set the read resolves**: `Object.entries` walks own enumerable
