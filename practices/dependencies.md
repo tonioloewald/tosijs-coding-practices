@@ -356,6 +356,27 @@ duplicated config. Whether you are pinning forward or backward, the reason has t
 something you verified, written where it will be read, with the condition for revisiting
 it stated.
 
+**A hold is a pin too.** tosijs-3d-ensemble kept TypeScript 7 waiting for a week (board
+#4146, `4c3bd7c0..4c0b4464`) on "TS 7 waits until tosijs-ui's site build and tosijs-3d
+have moved". Nobody had checked that. tosijs-ui's site build runs the project's own `tsc`
+as a child process (`library-bundle.js`), not TypeScript's JS API, so it never cared
+which compiler was installed. One afternoon in a git worktree settled it. Things a
+sibling repo will meet when it adopts TypeScript 7:
+
+- **TS 7 refuses an inferred `rootDir`** (TS5011). Name it in the emitting tsconfig
+  (`"rootDir": "./src"`, whatever 5.9 inferred). That is the only edit it took.
+- **Compare the emitted output, not just the exit code.** Build the same tree with 5.9
+  and with 7 and diff `dist/`. Here the file list was identical, and outside source maps
+  one string literal type changed from double to single quotes.
+- **A sub-second green typecheck needs a planted error** before you believe it. TS 7 is
+  native and checked 4,051 files in about 0.2 s, which looks exactly like checking none.
+- **It ships its compiler as per-platform optional packages**
+  (`@typescript/typescript-linux-x64`, …), so CI on another OS gets a different binary.
+  Watch CI on the push.
+
+Before adopting, check whether anything in your install loads `typescript` as a library
+(`grep '"typescript"' bun.lock`). In that repo only the devDependency did.
+
 ## 13. Price the disposal tax
 
 Adoption cost is how hard it is to get in; the **disposal tax** is how hard it is to get
