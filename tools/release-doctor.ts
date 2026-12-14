@@ -19,6 +19,7 @@
 import { $ } from 'bun'
 import { existsSync, readFileSync, readdirSync, statSync } from 'fs'
 import { join } from 'path'
+import { gzipSync } from 'zlib'
 import { verifyAttestation } from './attest.ts'
 import {
   addedLines,
@@ -76,6 +77,41 @@ const scripts: Record<string, string> = pkg.scripts ?? {}
 async function run(cmd: string[]): Promise<{ ok: boolean; out: string }> {
   const r = await runSplit(cmd)
   return { ok: r.ok, out: r.stdout + r.stderr }
+}
+
+/**
+ * The gzipped size delta of the shipped scripts and styles since the last `v*` tag, read
+ * from the build output that tag committed. `undefined` when there is no tag or the tag
+ * holds no dist/ scripts, and then the caller falls back to a recorded dist-sizes.json.
+ * Both sides go through the same zlib, so the delta is exact even where another gzip would
+ * give different absolute sizes.
+ */
+async function sizeDeltaSinceLastTag(): Promise<string | undefined> {
+  const tag = (await runSplit(['git', 'describe', '--tags', '--abbrev=0', '--match', 'v*'])).stdout.trim()
+  if (tag === '') return undefined
+  const listed = await runSplit(['git', 'ls-tree', '-r', '--name-only', tag, '--', 'dist'])
+  if (!listed.ok) return undefined
+  const files = listed.stdout
+    .split('\n')
+    .filter((f) => /\.(m?js|cjs|css)$/.test(f) && existsSync(join(process.cwd(), f)))
+  if (files.length === 0) return undefined
+  const signed = (n: number) => `${n >= 0 ? '+' : ''}${n}`
+  let was = 0
+  let now = 0
+  const changed: string[] = []
+  for (const file of files) {
+    const before = Bun.spawnSync(['git', 'show', `${tag}:${file}`], { stdout: 'pipe', stderr: 'pipe' })
+    if (before.exitCode !== 0) continue
+    const a = gzipSync(before.stdout).length
+    const b = gzipSync(readFileSync(join(process.cwd(), file))).length
+    was += a
+    now += b
+    if (a !== b) changed.push(`${file}: ${a} → ${b} (${signed(b - a)})`)
+  }
+  return (
+    `derived from ${tag}'s committed dist/ (${files.length} files): ${was} → ${now} bytes gz (${signed(now - was)})` +
+    (changed.length > 0 ? `\n${changed.join('\n')}` : '')
+  )
 }
 
 /**
@@ -679,10 +715,22 @@ and a muted gate is worse than no gate.
   else add('peer/dev agreement', 'PASS')
 
   // --- shipped-size baseline (releasing.md "track bundle size") ----------------
-  // The build must print the delta; it can only do that against a committed
-  // baseline. tosijs-virta 0.5.0 grew ×3.8 with nothing printed and no line in
-  // the CHANGELOG — the reviewer rebuilt the base by hand to find out.
-  if (existsSync(join(process.cwd(), 'dist')) || existsSync(join(process.cwd(), 'docs'))) {
+  // A release must show its size delta. tosijs-virta 0.5.0 grew ×3.8 with
+  // nothing printed and no line in the CHANGELOG — the reviewer rebuilt the
+  // base by hand to find out. The baseline is the LAST RELEASE, and where the
+  // last tag holds the build output it is already recorded, so derive it there
+  // and print the delta here: a derived baseline cannot go stale or be
+  // re-recorded wrong, which is every failure a committed dist-sizes.json has
+  // had (tosijs, 2026-12-14). Only a repo whose tag lacks dist/ records one.
+  const derivedDelta = await sizeDeltaSinceLastTag()
+  if (derivedDelta !== undefined) {
+    // a PASS prints one line, so the per-file rows (what a CHANGELOG size line is
+    // copied from) go in an INFO, which prints all of them
+    const [summary, ...byFile] = derivedDelta.split('\n')
+    add('shipped-size baseline', 'PASS', summary)
+    if (byFile.length > 0)
+      add('shipped-size delta by file', 'INFO', `${byFile.length} changed\n${byFile.join('\n')}`)
+  } else if (existsSync(join(process.cwd(), 'dist')) || existsSync(join(process.cwd(), 'docs'))) {
     const baselineFile = join(process.cwd(), 'dist-sizes.json')
     if (!existsSync(baselineFile))
       add('shipped-size baseline', 'WARN', 'no dist-sizes.json: the build cannot print a size delta; record one at release')

@@ -759,6 +759,17 @@ the build printing only absolute sizes, and the reviewer rebuilt the base by han
 The fix was a committed `dist-sizes.json` the build prints a per-file delta against, and a
 size line in the release's CHANGELOG entry; the doctor now WARNs when the baseline is missing.
 
+**Derive the baseline from the last release; record one only where you can't.** The last
+release's sizes already exist, so a second copy of them is the documentation problem again: kept
+true by a promise, and every lesson below is that promise breaking. A repo that commits its build
+output has them at the last tag (`git show v1.11.0:dist/module.js`), and tosijs's build has always
+printed its release table from there (`bin/site.ts`, "EMIT THE DELTA, DO NOT RETYPE IT").
+release-doctor does the same for any repo whose last `v*` tag holds `dist/`: it passes the
+baseline as derived and prints the gzipped delta of each changed script and stylesheet, so
+there is nothing to record or re-record. A committed `dist-sizes.json` is for a repo whose tags
+don't hold the build output; the rest of this section is about keeping one honest. — seen in:
+tosijs (owner, 2026-12-14: "I wouldn't duplicate")
+
 The whole selling point of these libraries is being small, so make size regressions visible:
 gzip the built entry and print the size as a build/pack step (`gzip -9 -k dist/index.js`, or
 `zlib.gzipSync` in the build script), then delete the temp artifact. — seen in: tosijs-schema, tosijs-editor

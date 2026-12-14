@@ -83,6 +83,24 @@ describe('release-doctor', () => {
     expect(minor).not.toContain('breaking in a patch')
   })
 
+  test("the size baseline is derived from the last tag's committed dist/, with no dist-sizes.json (tosijs)", () => {
+    const dir = repo({ 'package.json': pkg('0.3.0'), 'CHANGELOG.md': '## [0.3.0]\n', 'dist/index.js': 'export const a = 1\n' })
+    const git = (...args: string[]) => Bun.spawnSync(['git', ...args], { cwd: dir })
+    git('tag', 'v0.3.0')
+    writeFileSync(join(dir, 'dist/index.js'), `export const a = 1\nexport const b = ${JSON.stringify('x'.repeat(40) + Math.random())}\n`)
+    const out = doctor(dir)
+    expect(out).toContain("✅ shipped-size baseline — derived from v0.3.0's committed dist/ (1 files)")
+    expect(out).toMatch(/dist\/index\.js: \d+ → \d+ \(\+\d+\)/)
+    expect(out).not.toContain('no dist-sizes.json')
+
+    // A tag that does not hold dist/ still asks for a recorded baseline.
+    const untracked = repo({ 'package.json': pkg('0.3.0'), 'CHANGELOG.md': '## [0.3.0]\n' })
+    Bun.spawnSync(['git', 'tag', 'v0.3.0'], { cwd: untracked })
+    mkdirSync(join(untracked, 'dist'))
+    writeFileSync(join(untracked, 'dist/index.js'), 'export const a = 1\n')
+    expect(doctor(untracked)).toContain('no dist-sizes.json')
+  })
+
   test('review freshness reads docs/reviews/ as the verdict check does (#4645)', () => {
     const out = doctor(repo({ 'package.json': pkg('0.1.0'), 'CHANGELOG.md': '## [0.1.0]\n', 'docs/reviews/0.1.0.md': '# review\n' }))
     expect(out).toContain('✅ review freshness')
