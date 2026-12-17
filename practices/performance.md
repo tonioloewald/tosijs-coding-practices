@@ -171,6 +171,17 @@ So the budget isn't a hard ceiling on the total. What it actually governs:
   decrease. The two together keep the history honest: each raise names what
   it bought, each decrease names what was removed. — seen in: tosijs
   (owner, 2026-11-11)
+
+  **Before the raise, a lean-and-dry pass over what grew**, so the raise can
+  be defended. Attribute the growth to files (revert one file at a time and
+  rebuild), line the new code up against what the codebase already has (a
+  copy of an existing helper or decision, code bigger than its job), and
+  merge or simplify. What remains is the purchase, and the budget comment
+  names it per file. This is not the hunt for an unrelated trim above: it
+  only looks at the growth. The first such pass, on a commit of thirteen
+  fixes, found two copies of existing code and a case one of the fixes had
+  missed, none of which a test caught. — seen in: tosijs (owner, 2026-12-17:
+  "so we know exactly WHY the budget needs increasing and can defend it")
 - **Guard the API surface instead.** The scarce resource is not bytes, it's
   concepts a user must hold and a maintainer must keep true forever. A small
   API that deletes a lot of consumer code is the goal; a large API that
