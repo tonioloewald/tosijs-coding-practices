@@ -484,7 +484,7 @@ Scope: run \`${diffCmd}\` and \`git diff --stat ${base}...HEAD\` to see everythi
     bump === 'major' ? ' This is a MAJOR release — also review the whole affected subsystems, not only the diff.' : ''
   }
 
-FIRST run `git rev-parse --short HEAD` and make "reviewed at <sha>" your first gate line: the tree can move during a review (practices/review.md, "Record the commit each lens reviewed").
+FIRST run \`git rev-parse --short HEAD\` and make "reviewed at <sha>" your first gate line: the tree can move during a review (practices/review.md, "Record the commit each lens reviewed").
 
 Review ONLY through the ${lens.title} lens:
 ${lens.checks}
