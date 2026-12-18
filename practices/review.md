@@ -61,6 +61,26 @@ a 13-line diff while the entire release sat unstaged. Print the basis
 (`git describe`, dirty-path count, and which paths are excluded) into the report
 header so a reader can see what was actually looked at.
 
+**Record the commit each lens reviewed.** A review takes long enough for the tree to move
+under it: another agent commits, or remediation starts before the report is in. In one app's 1.0
+resubmission review, main moved five commits during the run. Two lenses then reported different
+suites (385 pass against 382 pass and 3 fail), both correctly, for different commits. Each lens
+states `git rev-parse --short HEAD` as its first gate line. The triage re-checks the findings at
+one stated commit and names it, and says which findings apply to the commit actually shipping.
+— seen in: an app's 1.0 resubmission (2026-12-18)
+
+**A remediation card closes on its own done-when.** Before closing a card a review opened, re-read
+its done-when and run the check it names. One card was closed with a fixed time ceiling instead of
+the general time rule its done-when asked for. The class stayed open, and the next review found it
+again. — seen in: the same review
+
+**When a lookup rule changes on some of an object's methods, the test enumerates all of them.** A
+normalising rule (here, URL equivalence: http/https, case, www, trailing slash) applied to five of
+a store's methods and not seven others splits data silently. An import spelled differently kept
+the show but lost its places. The test lists every method that takes the key and asserts a variant
+behaves exactly like the canonical value. A test of the methods that changed proves nothing about
+the ones that didn't. — seen in: the same review
+
 ## Tooling
 
 - **`/code-review`** (Claude Code) reviews the current diff at a chosen effort level. Use it
