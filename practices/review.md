@@ -234,6 +234,15 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   content, subscription links, Apple sites and services, and a territory's permits. Every
   one of them was knowable before the first submission. A repo that ships no store app
   closes the lens in one line.
+  **Before a first submission, review what will be uploaded, not HEAD's debug builds.** That
+  means the signed archive or bundle, and its Info.plist, manifest and privacy manifest as
+  uploaded, built from the version being submitted. A second app's first review (2026-12-18,
+  its `babc3a9...fec6ea1`) ran on HEAD while the shipping build still needed an unreleased
+  shell fix (an iPad orientation key, ITMS-90474) and a version bump. Both changes went in
+  after the review and were never reviewed. Its listing, review notes and support page didn't
+  exist either. Its review also named the lenses a first store release needs beyond pre-minor:
+  coverage (its screens had no tests), and a domain or legal lens when the app makes
+  documents the law prescribes (VAT invoices).
   **The docs lens runs at every pre-minor** (owner). It sat in the pool and ran only by
   name. Asked to measure their docs, five projects each found drift within minutes that no
   release review had looked at: a README with no install line and 12 of 89 exports
