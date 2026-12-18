@@ -39,7 +39,8 @@ const diffCmd =
 const depth = opts.depth || 'full'
 // Tier structure (reviews/2026-09-practices-audit.md D2): which lenses run depends on tier.
 //   'always-on'  — correctness + security + blast-radius, every substantive change, pair with depth:'fast'
-//   'pre-minor'  — adds efficiency + docs; DRY/DX ride inside correctness/blast-radius
+//   'pre-minor'  — adds efficiency + docs + store; DRY/DX ride inside correctness/blast-radius
+//   'store'      — the store lens alone, before a (re)submission to the App Store or Google Play
 // Security is always-on (owner, 2026-10-27, after an ISO 27001 auditor at a consumer asked for a
 // security lens): a patch that touched auth or input handling got no security pass. Its gate 1
 // is a fast exit, so a diff with no security surface costs one line.
@@ -50,7 +51,12 @@ const depth = opts.depth || 'full'
 const tier = opts.tier || 'pre-minor'
 const TIERS = {
   'always-on': ['correctness', 'security', 'blast-radius'],
-  'pre-minor': ['correctness', 'efficiency', 'security', 'docs', 'blast-radius'],
+  // store: always in the pre-tag gate, like security; its gate 0 closes it in one line for a
+  // repo that ships no store app (2026-12: one app's 1.0 was rejected one guideline per round,
+  // six rounds, every one knowable before the first submission).
+  'pre-minor': ['correctness', 'efficiency', 'security', 'docs', 'blast-radius', 'store'],
+  // the store lens alone, before a submission or resubmission, over the build about to go.
+  store: ['store'],
   quarterly: ['ecosystem', 'practices'],
   // THE CONSUMER-FACING TIER. `dx`, `docs`, `coverage` and `dryness` are in
   // the pool and in no tier, so they run only if someone asks for them by
@@ -150,6 +156,15 @@ Findings here are proposed CHANGES TO THE PRACTICES (or to this repo's agent doc
     key: 'idiom',
     title: 'tosijs idiom: antipatterns and reactisms',
     checks: `Judge this code as tosijs code, against practices/observant-model.md, practices/model-priors.md, practices/web-components.md and practices/state-and-schema.md (read them first). tosijs is OBSERVANT, not reactive: the DOM is built once and updated pin-point from observed state; there is no UI = f(state), no re-render, no diff. The failure you are hunting is code that imports mainstream habits, or hand-rolls what the library already provides. For each finding, name the idiomatic replacement (the library facility that already does it) and the edge cases the hand-rolled version will keep hitting. A finding here IS "this is React-shaped" — that is the defect, the inverse of the prior-art rule other lenses apply.`,
+  },
+  {
+    key: 'store',
+    title: 'Store review (App Store and Google Play)',
+    checks: `Only for a repo that ships an app through the App Store or Google Play; otherwise gate 0 closes this lens in one line. A store reviewer judges the WHOLE app at the build submitted, not the diff: so review the store-facing whole at HEAD (what the app shows in every language it ships, its flows, the listing's metadata, the pages the listing links AS SERVED, the review notes), and use the diff only to decide where to look first. THE PURPOSE IS TO NAME EVERY GUIDELINE A REVIEWER COULD CITE AGAINST THIS BUILD AT ONCE. Measured (2026-12): one app's 1.0 took six review rounds in nine days, each rejection naming one new guideline (2.1 information needed, 5.2.3 third-party content, 3.1.2(c) subscription links, 4.5.1 Apple sites and services, China mainland permits for its category) while the app itself barely changed; every one was knowable before the first submission. A finding here is a reason a reviewer will reject (blocker for the submission) or a question a reviewer will have to ask because the notes don't pre-answer it (major).
+
+Read first, where they exist: the repo's record of past review outcomes (rejections, replies, the notes as sent) and its store/launch docs. Every past rejection's CLASS is re-checked on this build, not just the instance fixed. Where the project has a store doctor (\`tosijs-native doctor --store\`, fastlane precheck), run it and report its output as facts. Read-only access to the store record (App Store Connect API key, Play API) may be used to compare what the store holds (notes, URLs, territories, category, the build chosen) with the repo; never write to it.
+
+Guidelines this lens knows to check (Apple numbering; Play's policies are the same classes): 2.1 completeness (crashes, placeholder content, the reviewer can reach every feature: demo account or no-login path stated in the notes); 2.2/2.3 beta and accurate metadata (no TestFlight, beta, coming soon, placeholder, in the app, its listing, or any page the listing links); 2.3.10 no other mobile platform named (Android, Google Play in an iOS build; iOS, App Store in an Android one); 2.5.4 background modes used only for their purpose; 3.1.1 purchases only through the store, nothing sold or pointed to elsewhere; 3.1.2 subscriptions (title, length, price, renewal terms, Restore, functional Terms of Use/EULA and Privacy Policy links in the app AND the metadata); 4.2 minimum functionality; 4.5.1 no scraping of Apple sites or rankings built from Apple data (approved RSS feeds and published APIs only); 4.8 Sign in with Apple wherever a third-party login is offered; 5.1.1(v) in-app account deletion wherever an account can be made; 5.1.2 App Privacy / Data safety answers match what the code sends; 5.2.3 third-party catalogs and media: a statement of each source's authorisation ready as documentary evidence; regional law (China mainland: apps in news, religious, book or magazine categories need permits; games need a licence); ATS exceptions justified; iPad: a build that runs there works at every iPad size or declares full screen (ITMS-90474); the SDK minimum Apple has announced for the upload date.`,
   },
   {
     key: 'security',
@@ -293,6 +308,14 @@ const CASCADES = {
 10. Was a fixed hole in shipped versions? -> range named, deprecated, advised? (fact)
 11. Did the diff touch CI/publish/release? -> credential isolation and pinning (fact)
 12. Is the hostile-input class covered by a test, not just the happy path, and is each class you tried recorded in \`tried\`? (fact)`,
+  store: `1. Past outcomes: is there a record of earlier review rounds (rejections, replies, notes as sent)? YES -> for each, is its CLASS (not just its instance) clean on this build? Each that isn't = finding.
+2. Mechanical facts (run the store doctor if there is one; otherwise grep and fetch): (a) another platform named in the strings this build shows, in every language, or in the listing; (b) TestFlight, beta, coming soon or placeholder text in the strings, the listing, or the pages the listing links, fetched LIVE (a clean repo with a stale deploy still fails: the reviewer reads the live page); (c) each listing URL answers with what it names (not the web app's catch-all, not a 404); (d) the review notes in the store record are the repo's current notes. Each hit = finding.
+3. Purchases: does the app sell anything? NO -> skip. YES -> in EVERY state (before purchase, price not yet loaded, after purchase, signed out, offline) and at iPad width: title, length, price, renewal terms, Restore, and working Terms of Use and Privacy Policy links; nothing sold or pointed to outside the store. Each gap = finding.
+4. Accounts: can the app make an account or sign in? YES -> deletion in the app; Sign in with Apple wherever another provider's login is offered; the notes say how a reviewer reaches every gated feature. Each gap = finding.
+5. Others' content: does the app show directories, charts, catalogs, media or data it didn't make? YES -> each source named, each a published API or the publisher's own feed used as its terms allow, nothing scraped from a platform owner's site, no rankings derived from it; the notes name the sources; a statement of authorisation exists. Each gap = finding.
+6. Territories: does the category or content need a permit in a territory offered (China mainland: news, religious, books, magazines; games)? YES and no permit -> finding: drop the territory.
+7. Privacy and platform: App Privacy / Data safety answers vs every endpoint the code calls; a purpose string for every permission used, in every language; each background mode and entitlement used for what it declares; ATS exceptions explained in the notes; iPad sizes or full screen declared; the announced SDK minimum. Each mismatch = finding.
+8. Judgement, triggered only by gates 1-7 firing or by a guideline that plainly applies: would a reviewer have to ask about it? If the notes don't already answer it, that is a finding (major): pre-answer it.`,
   'blast-radius': `1. Does the diff write, spawn, bind, kill, or delete ANYTHING outside the repo? (grep the diff: homedir, ~/, /usr/local, .local/bin, XDG_, process.kill, spawn, listen, out-of-repo writes, deletion paths) NO -> the harm half closes in ONE LINE; do not manufacture findings.
 2. YES -> enumerate the footprint; each item through the six done-right criteria (mostly facts: predicate stated? self-terminating? receipt written? opt-out documented?).
 3. Does the TEST SUITE touch any of it? Check even when the diff doesn't touch tests.
@@ -316,6 +339,7 @@ const BIG_PICTURE = {
   practices: `Did the process leave its record (the review report filed, an after-action entry for the last release)? If the record is missing, say so first: there is nothing to review the process against.`,
   security: `Scan the whole diff once for the obvious: a secret or token, a new unauthenticated endpoint or listener, a permission widened, a check removed. If you find one, stop here.`,
   'blast-radius': `Is there an obviously destructive or machine-wide action without a guard (rm -rf, a kill, a global install, a write under the home directory)? If so, stop here.`,
+  store: `Does this repo ship an app through the App Store or Google Play (a tosijs-native config with an iOS or Android target, an Xcode or Gradle project, a store listing or review record)? NO -> this lens closes in one line. YES -> launch the build about to be submitted as a reviewer would (fresh install, no account, an iPad as well as a phone where it runs on both) and follow the listing's description once: if it crashes, shows a placeholder, or doesn't do what the first screenshot says, stop here.`,
   idiom: `Stand back from the diff: is the UI built once and bound to state, or is it rebuilt or re-rendered wholesale when state changes? If it's the latter, stop here: the detailed gates would only list symptoms of that.`,
 }
 LENSES.forEach((l) => {

@@ -197,6 +197,23 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   transpiled source that no size cap measured, and 80k keys took 76 seconds to transpile
   before fuel or timeout applied.
   — seen in: tjs-lang 0.14.0 (`4c6bcb4..a3cc78e`)
+  **The store lens runs at every pre-minor, and alone (`tier: "store"`) before every
+  submission to the App Store or Google Play** (owner, 2026-12). A store reviewer judges
+  the whole app at the build submitted, and rejects it citing one guideline per round. Each
+  round costs days. So the lens reviews the store-facing whole, not the diff:
+  - the strings in every language;
+  - purchases in every state, at iPad width too;
+  - accounts;
+  - others' content and its sources;
+  - territories and category;
+  - privacy answers against the code's endpoints;
+  - the pages the listing links, fetched live.
+  Its goal is to name every guideline that could be cited, at once. Every class an earlier
+  round rejected gets checked again on each build.
+  One app's 1.0 went through six rounds in nine days: information needed, third-party
+  content, subscription links, Apple sites and services, and a territory's permits. Every
+  one of them was knowable before the first submission. A repo that ships no store app
+  closes the lens in one line.
   **The docs lens runs at every pre-minor** (owner). It sat in the pool and ran only by
   name. Asked to measure their docs, five projects each found drift within minutes that no
   release review had looked at: a README with no install line and 12 of 89 exports

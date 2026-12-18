@@ -1,6 +1,6 @@
 ---
 name: pre-release-review
-description: Run the tiered pre-release review over a substantive diff — Tier 0 is the mechanical `release-doctor` script, then independent adversarially-verified lens passes (always-on: correctness + security + blast radius; pre-minor adds efficiency + docs; dx covers dx/docs/coverage/dryness; quarterly: ecosystem, practices and the structural audit) ending in a GO / GO-with-followups / BLOCK recommendation. Trigger on the WORK, not the version letter: run it for any substantive change, and before cutting any tag. Use when preparing a release, cutting a version, after remediating a BLOCK, or when the user asks for a release review / pre-release check. Part of the shared tosijs-coding-practices process (practices/review.md).
+description: Run the tiered pre-release review over a substantive diff — Tier 0 is the mechanical `release-doctor` script, then independent adversarially-verified lens passes (always-on: correctness + security + blast radius; pre-minor adds efficiency + docs + store (App Store and Google Play review); store alone before a submission; dx covers dx/docs/coverage/dryness; quarterly: ecosystem, practices and the structural audit) ending in a GO / GO-with-followups / BLOCK recommendation. Trigger on the WORK, not the version letter: run it for any substantive change, and before cutting any tag. Use when preparing a release, cutting a version, after remediating a BLOCK, or when the user asks for a release review / pre-release check. Part of the shared tosijs-coding-practices process (practices/review.md).
 ---
 
 # Pre-release review
@@ -136,9 +136,16 @@ install** before treating it as a code defect — a stale `node_modules` has fak
    - `tier: "always-on"` + `depth: "fast"` — correctness + security + blast-radius, for any
      substantive change; never keyed to the version letter. Security exits in one line when
      the diff touches no security surface.
-   - `tier: "pre-minor"` (default) + `depth: "full"` — adds efficiency + docs; the
+   - `tier: "pre-minor"` (default) + `depth: "full"` — adds efficiency + docs + store; the
      once-per-coherent-body-of-work gate. Re-reviews after remediation scope to the
-     remediation diff only, per each blocker's stated re-review scope.
+     remediation diff only, per each blocker's stated re-review scope. The store lens closes
+     in one line for a repo that ships no App Store or Google Play app.
+   - `tier: "store"` — the **store** lens alone: before any submission or resubmission to
+     the App Store or Google Play, over the build about to go. It reviews the store-facing
+     whole (the strings in every language, the flows, the listing, the pages it links as
+     served, the review notes), not the diff, and names every guideline a reviewer could cite
+     at once. One app's 1.0 was rejected one guideline per round, six rounds in nine days,
+     each knowable before the first submission (2026-12).
    - `tier: "dx"` — **dx + docs + coverage + dryness**, the consumer-facing set.
      These four sat in the pool and in NO tier, so they ran only if asked for by
      name: over tosijs 1.11.0 they went seven rounds without running once, on a
