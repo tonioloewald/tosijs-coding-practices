@@ -89,6 +89,12 @@ yourself: it installs hooks, and agents don't install their own.
 - **Write as `<machine> × <repo>`**, e.g. `virta --identity "Tosi × manta-recon" …` — never
   under the owner's name. (Specified in tosijs-virta's `DESIGN.md`; recorded here because
   this is the page agents read first.)
+- **Name a card as a link to the virta app**, in anything a person reads: a reply in chat, a
+  report, a doc, a PR body. Write `[#5129](https://virta.tosijs.net/?5129)`, the link `virta
+  show` prints. Card numbers are board-wide, so the same form works for another project's card.
+  A bare `#5129` leaves the reader to look it up, and on GitHub it links to that repo's issue or
+  PR 5129, which is a different thing. Commit subjects keep `(board #n)`, because `virta
+  project commits` reads that form. — owner, 2026-12-20; seen in: tosijs-platform
 - **Adding to closed work is `virta continue <id> <title>`**, not a comment on the GitHub
   issue. A GitHub comment reaches the board only on the next import, and then lands on a
   `done` task nobody triages — a real bug report sat invisibly that way (manta-recon,
