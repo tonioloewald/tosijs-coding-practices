@@ -21,7 +21,7 @@ review](../practices/review.md#the-lens-criteria-in-full). Two pieces:
   findings that change the release decision, and triages the survivors into a `GO` /
   `GO_WITH_FOLLOWUPS` / `BLOCK` report. Reviewers are read-only. The `tier` argument picks
   the lenses:
-  - `always-on` — correctness, **security**, blast radius. Every substantive change.
+  - `always-on` — correctness, **security**, blast radius, tosijs idiom. Every substantive change.
   - `pre-minor` — adds efficiency and docs. Once per coherent body of work, before its tag.
   - `dx` — dx, docs, coverage, dryness. `idiom` — tosijs idiom. `quarterly` — ecosystem
     and practices.

@@ -38,7 +38,7 @@ const diffCmd =
 // the value is (blast-radius alone found 8 blockers). Cutting lenses would cut value, not cost.
 const depth = opts.depth || 'full'
 // Tier structure (reviews/2026-09-practices-audit.md D2): which lenses run depends on tier.
-//   'always-on'  — correctness + security + blast-radius, every substantive change, pair with depth:'fast'
+//   'always-on'  — correctness + security + blast-radius + idiom, every substantive change, pair with depth:'fast'
 //   'pre-minor'  — adds efficiency + docs + store; DRY/DX ride inside correctness/blast-radius
 //   'store'      — the store lens alone, before a (re)submission to the App Store or Google Play
 // Security is always-on (owner, 2026-10-27, after an ISO 27001 auditor at a consumer asked for a
@@ -50,11 +50,14 @@ const depth = opts.depth || 'full'
 // every one found drift no release review had looked at, because the docs lens ran only by name.
 const tier = opts.tier || 'pre-minor'
 const TIERS = {
-  'always-on': ['correctness', 'security', 'blast-radius'],
+  // idiom: always in, like security and store; its gate 0 closes it in one line for a diff with
+  // no UI code. It ran only by name, so app reviews never ran it, and rebuild-the-DOM bugs
+  // (redraws on every state change, cosmetic and hard to reproduce) reached the owner (2026-12).
+  'always-on': ['correctness', 'security', 'blast-radius', 'idiom'],
   // store: always in the pre-tag gate, like security; its gate 0 closes it in one line for a
   // repo that ships no store app (2026-12: one app's 1.0 was rejected one guideline per round,
   // six rounds, every one knowable before the first submission).
-  'pre-minor': ['correctness', 'efficiency', 'security', 'docs', 'blast-radius', 'store'],
+  'pre-minor': ['correctness', 'efficiency', 'security', 'docs', 'blast-radius', 'store', 'idiom'],
   // the store lens alone, before a submission or resubmission, over the build about to go.
   store: ['store'],
   quarterly: ['ecosystem', 'practices'],
@@ -243,7 +246,7 @@ consumer upgrades in the release-RFC threads, judgement ceremony caught nothing;
 check that existed paid.
 */
 const CASCADES = {
-  idiom: `1. Greppable reactisms (grep the changed files, then read each hit): render() that builds or rebuilds DOM, or holds conditional/dynamic logic; conditional or data-dependent logic in content(); observe(...) callbacks that write to the DOM (use bind / bindings); innerHTML or string-built markup; on<Event> callback props (the element factory turns them into listeners — use handle<Event>); cond && child in element trees; document.createElement('style') or raw CSS strings (use StyleSheet / vars); setTimeout or requestAnimationFrame to wait for a render (use await updates()); === on a boxed value; value declared as an initAttribute; path bindings inside shadow DOM. Each hit is a finding unless the code states why it is the exception.
+  idiom: `1. Greppable reactisms (grep the changed files, .tjs included, then read each hit): A HAND-ROLLED RENDER — one function that writes every node of a block (textContent, style, hidden, replaceChildren) from state and is called on any change; its tells are a draw/update/refresh/paint function called from several listeners, and 'write only if changed' guards (dirty-checking the observer already does), which hide the flicker without removing the cause. Bind each node to its own state instead, and say roughly how many lines the hand-rolled version costs against the bindings that replace it. render() that builds or rebuilds DOM, or holds conditional/dynamic logic; conditional or data-dependent logic in content(); observe(...) callbacks that write to the DOM (use bind / bindings); innerHTML or string-built markup; on<Event> callback props (the element factory turns them into listeners — use handle<Event>); cond && child in element trees; document.createElement('style') or raw CSS strings (use StyleSheet / vars); setTimeout or requestAnimationFrame to wait for a render (use await updates()); === on a boxed value; value declared as an initAttribute; path bindings inside shadow DOM. Each hit is a finding unless the code states why it is the exception.
 2. Hand-rolled library features: home-grown memoization, coalescing, dirty-checking or change-detection (the observer already coalesces); manual list rendering or index-keyed rebuilds instead of list bindings with id-paths; querySelector lookups for the component's own elements instead of parts; local component state that mirrors tosi state instead of binding to it. Each: name the facility that already does it.
 3. Edge-case accretion: does the diff patch several edge cases around one hand-written mechanism (observer, list, lifecycle)? If yes, the finding is the mechanism, not the cases: replace it with the library facility (practices/review.md 'look for the guard at the earliest point').
 4. Judgement, triggered only by gates 1-3 having found something: is there a legitimate reason to leave the platform idiom here (performance measured, a third-party integration)? If the code does not say so, it is a finding.`,
@@ -340,7 +343,7 @@ const BIG_PICTURE = {
   security: `Scan the whole diff once for the obvious: a secret or token, a new unauthenticated endpoint or listener, a permission widened, a check removed. If you find one, stop here.`,
   'blast-radius': `Is there an obviously destructive or machine-wide action without a guard (rm -rf, a kill, a global install, a write under the home directory)? If so, stop here.`,
   store: `Does this repo ship an app through the App Store or Google Play (a tosijs-native config with an iOS or Android target, an Xcode or Gradle project, a store listing or review record)? NO -> this lens closes in one line. YES -> launch the build about to be submitted as a reviewer would (fresh install, no account, an iPad as well as a phone where it runs on both) and follow the listing's description once: if it crashes, shows a placeholder, or doesn't do what the first screenshot says, stop here.`,
-  idiom: `Stand back from the diff: is the UI built once and bound to state, or is it rebuilt or re-rendered wholesale when state changes? If it's the latter, stop here: the detailed gates would only list symptoms of that.`,
+  idiom: `Does the diff touch UI code (components, screens, anything that creates or writes DOM, in .ts, .js or .tjs)? NO -> this lens closes in one line. YES -> stand back from the diff: is the UI built once and bound to state, or is it rebuilt or re-rendered wholesale when state changes? If it's the latter, stop here: the detailed gates would only list symptoms of that.`,
 }
 LENSES.forEach((l) => {
   if (BIG_PICTURE[l.key] && CASCADES[l.key])

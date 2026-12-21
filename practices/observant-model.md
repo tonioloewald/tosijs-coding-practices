@@ -23,6 +23,16 @@ mutate exactly the bound nodes that changed, and nothing else.
 
 - **The DOM is terrain, not output.** You lay it down once; it persists. You do not recreate
   it to reflect new state — you *bind* it to state and let observers update it in place.
+  **Build once and update in place, unless the structure genuinely changes** (owner): a list
+  gaining a row, or a screen switching mode, replaces that subtree; anything else is a write to
+  the one node that changed.
+- **A function that writes every node of a block from state, called on any change, is a render
+  loop by hand,** whether or not it is named `render`. It redraws what didn't change, which
+  shows up as cosmetic bugs that are hard to reproduce (flicker, jumps under a finger), and it
+  grows: every new field adds a line to it and a listener that calls it. "Write only if
+  changed" guards on top of it are dirty-checking the observer already does; they hide the
+  flicker and keep the cause. Bind each node to its own state instead. — seen in:
+  longtime-listener (Settings › Cloud, six full redraws in three seconds)
 - **`render()` is often unnecessary — or only does surgical work.** Because bindings keep the
   UI in sync automatically, most components never need a `render()` at all. When one exists,
   it should do *structural* touch-ups on attribute/value changes (toggle `hidden`, set
