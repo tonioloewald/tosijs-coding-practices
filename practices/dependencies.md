@@ -281,6 +281,17 @@ into an afternoon, and the deadline arrived from outside.
 - **Backfill deliberately.** When adopting this on an existing project, do one pass to
   get current *before* setting a cadence — otherwise the first scheduled sweep is the
   heroic catch-up you were trying to avoid, and it will be blamed on the practice.
+- **Build anything you commit from a clean install.** After a sweep moves the
+  lockfile, `bun install --frozen-lockfile` over the existing `node_modules` can leave
+  nested copies the new lockfile no longer lists. They pass every test and still go
+  into a bundle. One sweep committed a `docs/` built that way: three stale
+  `@codemirror/view` copies made `iife.js` 300 KB larger and renamed 768 chunks, and
+  CI's "the build leaves the tree clean" gate went red. The validation worktree
+  had installed cleanly and built right. The main checkout had not. So
+  `rm -rf node_modules` before the install, or build the committed output in a fresh
+  worktree. To check a commit, build it in a fresh worktree and compare
+  (`git status --porcelain`); a diff there is what CI will see. See also "Watch for
+  duplicate-instance hazards" below. — seen in: tosijs-3d-ensemble (27b1d818..43093fe5)
 
 The test: if a security advisory landed on your oldest dependency tomorrow, could you
 take the fix in an afternoon? If not, the debt is already there — it just has not been
