@@ -35,6 +35,12 @@ independently (`releasing.md`).
     install, data deletion or migration): always the full gate. Adoption finds what
     doesn't work; it doesn't find exploits or undo data loss.
   Tier 0 runs in every case: 0.6.5 was a patch that shipped a broken tarball.
+- **An app's release is its upload, not a tag** (owner, 2026-12). Store apps ship build
+  numbers several times a day and have no npm version to key a review on, so key it on the
+  upload. Before a tester upload (TestFlight, Play internal testing) of a tree no review has
+  covered: `tier: "always-on"`, `depth: "fast"`, over the diff since the last reviewed
+  upload. Before a submission for store review: `tier: "pre-minor"` (which includes the
+  store lens) over the build being uploaded. A tree already reviewed uploads as it is.
 - **After remediating a BLOCK** — first answer out loud: **"did you solve the blocker
   problem writ large, or just fix what failed?"** Apply the class fix, or record the
   deferral explicitly (releasing.md "Say what you are NOT fixing"). Then **clear it the

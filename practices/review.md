@@ -234,6 +234,12 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   content, subscription links, Apple sites and services, and a territory's permits. Every
   one of them was knowable before the first submission. A repo that ships no store app
   closes the lens in one line.
+  **For an app, the trigger is the upload, not a tag** (owner, 2026-12): a store app ships
+  build numbers, often several a day, and never tags a version the way a library does, so
+  "before cutting a tag" never fires. Review before uploading a tree no review has covered:
+  `always-on` before a tester upload (TestFlight, Play internal testing), `pre-minor` with the
+  store lens before a submission. Every upload goes through `tosijs-native upload`, which is
+  where this becomes a check rather than a habit.
   **Before a first submission, review what will be uploaded, not HEAD's debug builds.** That
   means the signed archive or bundle, and its Info.plist, manifest and privacy manifest as
   uploaded, built from the version being submitted. A second app's first review (2026-12-18,
