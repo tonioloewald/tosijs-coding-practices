@@ -31,7 +31,12 @@ adopted it yet keep the manual path in [releasing.md](./releasing.md).
    tag, so a failure never means moving a tag. (The pilot moved its tag five times.)
 1. Agent: release commit, tag, push the tag (as before).
 2. Agent or maintainer: **Actions → Publish → Run workflow** with the tag, or
-   `gh workflow run publish.yml -f tag=vX.Y.Z`.
+   `gh workflow run publish.yml -f tag=vX.Y.Z`. **Then don't tell the owner yet.** Start
+   `bun <practices>/tools/publish-watch.ts --tag vX.Y.Z --project <board project>` in the
+   background: it files the owner's one card ("Approve <pkg>@<version> on npm") when npm can
+   take the approval, and closes it when the run has verified the release. A request sent at
+   dispatch arrives while the checks and npm's validation are still running, and gets
+   forgotten (owner, 2026-12-23).
 3. The run checks: tag == `package.json` version, builds and requires every tracked file **that
    ships** to be unchanged (so a committed build must reproduce), packs, smoke-tests
    that tarball, runs `release-doctor` (including its rebuild-reproduces check), then stages.
@@ -40,14 +45,18 @@ adopted it yet keep the manual path in [releasing.md](./releasing.md).
 4. Maintainer approves with 2FA. **npm validates a staged package before it can be approved**, and
    the Staged Packages page says so while it runs. That, not the workflow, is where the
    stage-to-publish lag comes from. haltija 1.13.0-beta.1 went from staged to served in 17
-   minutes, validation and approval included.
+   minutes, validation and approval included. The stage job's **Ready for approval** step polls
+   `npm stage list` until validation passes and prints npm's entry in the summary; that step
+   passing is the signal `publish-watch.ts` files the card on. Then the stage job ends: its
+   credential lives minutes. The wait for the approval is in the verify job, which holds none.
 5. The run verifies: published `integrity` equals the staged tarball's, dist-tags are right, a
    prerelease is never `latest`, and the consumer smoke test runs on the **registry's** copy.
 
-**Approved after the run's 60-minute wait?** The run ends green but says so: a "Verification owed"
-annotation and job output `verification=owed`, because green alone read as verified (#2495). An
-hour in which the registry never answered ends red instead: that is an outage, not a pending
-approval. Run it again with `verify_only` ticked. A re-run of
+**Approve any time in the next ~5½ hours** and the run verifies itself; nobody has to come back.
+**Not approved in that window?** The run ends red ("Not approved in time"), never green: a green
+run means published and verified (#4763, which a green "verification owed" broke three times on
+tjs-lang). The owner's card stays open with the command; after approving, the repo's agent runs
+the workflow again with `verify_only` ticked. A re-run of
 the failed job starts over and stops at "already published". Verify-only re-packs the tag, which
 works because `npm pack` is deterministic: re-packing v1.15.3 reproduced the published shasum
 `eb3c854c…` exactly. Its build runs the tosijs-ui/site dependency audit in `warn` mode: an

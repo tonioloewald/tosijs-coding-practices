@@ -10,9 +10,10 @@ For where the built site goes (GitHub Pages / Firebase / Cloudflare), see
 [deployment](./deployment.md). This doc is about **packaging, versioning, tagging, and publishing**.
 
 > **Repos with `.github/workflows/publish.yml`:** the agent tags, pushes and triggers the
-> Publish workflow; the maintainer approves the staged version with 2FA (npmjs.com → Staged
-> Packages, works from a phone); the agent reads the run, or runs it again with `verify_only` if
-> approval came after the wait. The rest of this note applies to repos that have not adopted
+> Publish workflow, and starts `tools/publish-watch.ts`, which asks the maintainer to approve only
+> once npm can take the approval and closes the request when the run has verified the release;
+> the maintainer approves with 2FA (npmjs.com → Staged Packages, works from a phone). Approval
+> came after the run's ~5½-hour wait? Run it again with `verify_only`. The rest of this note applies to repos that have not adopted
 > it. See [publishing-via-oidc.md](./publishing-via-oidc.md).
 >
 > **The maintainer publishes, not the agent — npm requires an interactive
