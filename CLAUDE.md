@@ -52,6 +52,11 @@ row, verify against the project and fix it; update the row's "As of" date whenev
 - Style: terse; bullets over paragraphs; second person imperative ("Run `bun test`");
   relative links only; no dates in prose (version numbers are fine).
 
+## Naming cards
+
+- Name a virta card to a person as `[#n](https://virta.tosijs.net/?n)`; commit subjects keep
+  `(board #n)` (cross-project.md).
+
 ## Publishing a skill
 
 - **Always `bun tools/publish-skill.ts <name> --note "<what changed>"`, never
