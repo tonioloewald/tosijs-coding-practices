@@ -36,7 +36,10 @@ adopted it yet keep the manual path in [releasing.md](./releasing.md).
    background: it files the owner's one card ("Approve <pkg>@<version> on npm") when npm can
    take the approval, and closes it when the run has verified the release. A request sent at
    dispatch arrives while the checks and npm's validation are still running, and gets
-   forgotten (owner, 2026-12-23).
+   forgotten (owner, 2026-12-23). When it prints `asked the owner: #N`, poke the owner as well:
+   a push notification (PushNotification in Claude Code; watch the output with Monitor) naming
+   the package, the version and `https://www.npmjs.com/package/<pkg>`. The card is the record;
+   the push is what gets it seen (tosijs-native, #5844).
 3. The run checks: tag == `package.json` version, builds and requires every tracked file **that
    ships** to be unchanged (so a committed build must reproduce), packs, smoke-tests
    that tarball, runs `release-doctor` (including its rebuild-reproduces check), then stages.
