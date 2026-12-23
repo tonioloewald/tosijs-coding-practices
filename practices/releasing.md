@@ -1242,8 +1242,9 @@ haltija
 A work session is **not** done until `git push` succeeds (subject to the human-only gate above).
 Every session, in order:
 
-1. **File remaining work** — follow-ups go on the project's board, or its `TODO.md` if it
-   isn't enrolled (not its own GitHub Issues). — seen in: tosijs, tjs-lang, haltija
+1. **File remaining work** — what you started and didn't finish, and any deferred major, goes
+   on the project's board, or its `TODO.md` if it isn't enrolled (not its own GitHub Issues).
+   A review's minors stay in its report (review.md). — seen in: tosijs, tjs-lang, haltija
 2. **Run quality gates** (if code changed) — tests, linters, build.
 3. **Push** — mandatory unless the repo gates it to a human:
 

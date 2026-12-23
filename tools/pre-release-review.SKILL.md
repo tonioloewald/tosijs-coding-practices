@@ -49,7 +49,7 @@ independently (`releasing.md`).
   scenario) plus Tier 0. Run a model re-review only when the blocker was in a security
   subsystem or its report asked for one, and then over the remediation diff only. **A
   re-review may block only on a functional defect in the remediation**; a missing test,
-  a docs line or anything carried from before is a follow-up, filed, not a block. Its
+  a docs line or anything carried from before is a follow-up in the report, not a block. Its
   report is the delta, a screen at most. (Why:
   `reviews/2026-09-06-review-cost-measurement.md`; service-compris 0.4.0's re-review
   blocked the tag while stating neither blocker was a functional defect.)
@@ -204,9 +204,10 @@ install** before treating it as a code defect — a stale `node_modules` has fak
   re-run.
 - **GO_WITH_FOLLOWUPS** → **fix every verified major before the tag** (no re-review: clear
   each by a named check plus Tier 0), or state by name why one is deferred (needs a device,
-  an upstream change, a design decision). Verify or fix an unverified major. Then **file
-  every remaining follow-up** before moving
-  on. The owner reads only the exceptions: lead your summary with any blocker, deferred
+  an upstream change, a design decision). Verify or fix an unverified major. Then file each deferred major, unfixed security
+  finding and ask for another project before moving on. **Minors and nits stay in the
+  report** as unchecked lines, not cards, and the remediation doesn't fix them (practices/review.md).
+  The owner reads only the exceptions: lead your summary with any blocker, deferred
   major or gate not done; with none of those, say so in one line and go on. Never let a deferred finding evaporate — "reviewed and fine" and "reviewed, deferred,
   tracked" are different outcomes and the user must see which.
 - **GO** → proceed to the release flow (`practices/releasing.md`).
@@ -215,7 +216,7 @@ install** before treating it as a code defect — a stale `node_modules` has fak
 
 | Lens | Destination |
 | --- | --- |
-| correctness, efficiency, DRYness, docs, coverage, DX | fix now, or this repo's board (`TODO.md` if it isn't on the board) |
+| correctness, security, efficiency, DRYness, docs, coverage, DX, idiom | blockers and verified majors: fix now; a deferred major or unfixed security finding: this repo's board (`TODO.md` if it isn't on the board); minors and nits: the report only |
 | **ecosystem & abstraction health** | file it with the owning project: a **task on its board** if it is enrolled (`virta new "…" --project <target> --tags from:<this repo> --body "From: <this repo> @ <version> …"`, after `virta similar` for an existing one), otherwise an **issue on its GitHub** (`gh issue create -R tonioloewald/<target>`), body opening `From: <this repo> @ <version>`. Everything posts from one account, so provenance lives in the body or nowhere. Ecosystem repos are on the board unless `virta brief` in their checkout says otherwise; repos outside the ecosystem (Bun, typescript-eslint, …) always get a GitHub issue. Index: `virta list "from:<this repo>"`, plus `UPSTREAM.md` for what went to GitHub. **Never edit the other repo** — file, don't fix. Also close any incoming ask this release fixes, naming the version. |
 | **practices & process self-review** | a **direct edit** to the shared **`tosijs-coding-practices`** repo (it is the standing exception to file-don't-fix — filing an issue there is a deferral, not a write-back; grep its cross-cutting docs for parallel mentions), and/or this repo's `CLAUDE.md`/`AGENTS.md`. The write-back must **name the commit range it covers** (`<base>..<sha>`, `<sha>` = the reviewed repo's HEAD at write time) — without the range, staleness has to be noticed instead of checked, and it is not noticed |
 

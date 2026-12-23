@@ -359,19 +359,25 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   whose report asks for it, over the remediation diff only.
 - **Only blockers block, and a re-review blocks only on a functional defect in the
   remediation.** Triage doesn't promote majors to a block; a missing test, a docs line or a
-  follow-up carried from before is filed, not blocking. A re-review reports the delta, a
-  screen at most.
+  follow-up carried from before stays in the report, not blocking. A re-review reports the
+  delta, a screen at most.
 - **A verified major is fixed before the tag, not deferred** (owner). It does not block and
   it does not buy a re-review: fix it, clear it by a named check (a test that fails with
   the fix reverted, a driven scenario) plus Tier 0, and ship. Deferring a verified major
   needs a stated reason (it needs a device nobody has, an upstream change, a design
   decision) and the report says so by name. An unverified major is verified or fixed, not
-  filed as it stands. Minors and nits are filed. tosijs-3d 0.8.15 did this unprompted:
-  five verified majors, the three with small fixes landed before the tag, two filed with
-  the reason (one needs a headset). — seen in: tosijs-3d 0.8.15
+  filed as it stands. tosijs-3d 0.8.15 did this unprompted: five verified majors, the three
+  with small fixes landed before the tag, two filed with the reason (one needs a headset).
+  — seen in: tosijs-3d 0.8.15
+- **Minors and nits stay in the report, not on the board** (owner). They are unchecked lines
+  in `reviews/<version>-<slug>.md`, marked unverified (they are never adversarially verified),
+  and the remediation doesn't fix them. Cards go only to blockers, deferred majors, security
+  findings and asks for other projects. Filing every minor left 257 of 309 review-filed cards
+  open, hiding a real ask for five days, and both of one re-review's blockers came from fixing
+  the previous round's minors inside the remediation. — seen in: longtime-listener, tjs-lang,
+  dramatis3d
 - **The owner reads the exceptions** (owner). A report with no blocker, no deferred major
-  and no gate left undone needs no reading from the owner: file the follow-ups and go on
-  to the release flow. Put a blocker, a deferred major or an undone gate in the first
+  and no gate left undone needs no reading from the owner: go on to the release flow. Put a blocker, a deferred major or an undone gate in the first
   lines of your summary. — seen in: every board project
 - **Depth verifies; breadth discovers** (owner, 2026-10-07). Releases are now high quality
   on what they set out to fix; what still gets found comes from the wide looks, and it's
