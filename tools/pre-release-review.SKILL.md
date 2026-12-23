@@ -1,6 +1,6 @@
 ---
 name: pre-release-review
-description: Run the tiered pre-release review over a substantive diff — Tier 0 is the mechanical `release-doctor` script, then independent adversarially-verified lens passes (always-on: correctness + security + blast radius + tosijs idiom; pre-minor adds efficiency + docs + store (App Store and Google Play review); store alone before a submission; dx covers dx/docs/coverage/dryness; quarterly: ecosystem, practices and the structural audit) ending in a GO / GO-with-followups / BLOCK recommendation. Trigger on the WORK, not the version letter: run it for any substantive change, and before cutting any tag. Use when preparing a release, cutting a version, after remediating a BLOCK, or when the user asks for a release review / pre-release check. Part of the shared tosijs-coding-practices process (practices/review.md).
+description: Run the tiered pre-release review over a substantive diff — Tier 0 is the mechanical `release-doctor` script, then independent adversarially-verified lens passes chosen by `tier` (always-on for any substantive change; pre-minor once per body of work before its tag; store before an App Store or Google Play submission; dx, idiom and quarterly by name) ending in a GO / GO-with-followups / BLOCK recommendation. Trigger on the WORK, not the version letter: run it for any substantive change, and before cutting any tag. Use when preparing a release, cutting a version, after remediating a BLOCK, or when the user asks for a release review / pre-release check. Part of the shared tosijs-coding-practices process (practices/review.md).
 ---
 
 # Pre-release review
@@ -12,9 +12,9 @@ A structured, multi-lens release-gate review. It runs independent lens reviews o
 **The lens set is chosen by `tier`, not by the version letter** (see step 5). Measured over 28
 runs / ~1,100 findings: correctness + blast-radius produced 62% of blockers and every
 irreversible one; ecosystem + practices produced **0** blockers in 28 runs at ~24% of finding
-volume; the duplicate rate across lenses was 27%. So the cheap always-on tier is two lenses, the
-pre-tag tier is four, and the compounding-but-never-blocking lenses moved to a standing
-quarterly job. Full data: `reviews/2026-09-practices-audit.md`.
+volume; the duplicate rate across lenses was 27%. So the cheap always-on tier carries the lenses
+that block, and the compounding-but-never-blocking lenses moved to a standing quarterly job.
+Which lenses each tier runs is written only in `TIERS` at the top of the workflow. Full data: `reviews/2026-09-practices-audit.md`.
 
 Canonical process doc: `tosijs-coding-practices/practices/review.md` → "The tiered review
 structure". This skill is the executable version of it.
@@ -137,13 +137,12 @@ install** before treating it as a code defect — a stale `node_modules` has fak
    - `depth: "full"` (default) — verify **blocker + major**. The **pre-tag** gate. ~35% cheaper
      than the old verify-everything behavior; minor/nit are never adversarially verified.
 
-   **`tier` selects the lens set** (reviews/2026-09-practices-audit.md D2). Run
+   **`tier` selects the lens set** (reviews/2026-09-practices-audit.md D2); the set per tier
+   is `TIERS` in the workflow, and this list says when to run each. Run
    `bun tools/release-doctor.ts` (Tier 0, free, mechanical) before ANY model review:
-   - `tier: "always-on"` + `depth: "fast"` — correctness + security + blast-radius + idiom,
-     for any substantive change; never keyed to the version letter. Security exits in one
+   - `tier: "always-on"` + `depth: "fast"` — for any substantive change; never keyed to the version letter. Security exits in one
      line when the diff touches no security surface, and idiom when it touches no UI code.
-   - `tier: "pre-minor"` (default) + `depth: "full"` — adds efficiency + docs + store; the
-     once-per-coherent-body-of-work gate. Re-reviews after remediation scope to the
+   - `tier: "pre-minor"` (default) + `depth: "full"` — the once-per-coherent-body-of-work gate. Re-reviews after remediation scope to the
      remediation diff only, per each blocker's stated re-review scope. The store lens closes
      in one line for a repo that ships no App Store or Google Play app.
    - `tier: "store"` — the **store** lens alone: before any submission or resubmission to
@@ -152,7 +151,7 @@ install** before treating it as a code defect — a stale `node_modules` has fak
      served, the review notes), not the diff, and names every guideline a reviewer could cite
      at once. One app's 1.0 was rejected one guideline per round, six rounds in nine days,
      each knowable before the first submission (2026-12).
-   - `tier: "dx"` — **dx + docs + coverage + dryness**, the consumer-facing set.
+   - `tier: "dx"` — the consumer-facing set (dx, docs, coverage, dryness).
      These four sat in the pool and in NO tier, so they ran only if asked for by
      name: over tosijs 1.11.0 they went seven rounds without running once, on a
      release that changed the emitted type surface, the published docs and the

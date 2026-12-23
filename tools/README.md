@@ -20,11 +20,10 @@ review](../practices/review.md#the-lens-criteria-in-full). Two pieces:
   independent lens reviewers over `git diff <base>...HEAD`, adversarially verifies the
   findings that change the release decision, and triages the survivors into a `GO` /
   `GO_WITH_FOLLOWUPS` / `BLOCK` report. Reviewers are read-only. The `tier` argument picks
-  the lenses:
-  - `always-on` — correctness, **security**, blast radius, tosijs idiom. Every substantive change.
-  - `pre-minor` — adds efficiency and docs. Once per coherent body of work, before its tag.
-  - `dx` — dx, docs, coverage, dryness. `idiom` — tosijs idiom. `quarterly` — ecosystem
-    and practices.
+  the lenses; which lenses each tier runs is written only in `TIERS` at the top of the workflow.
+  `always-on` for every substantive change; `pre-minor` once per coherent body of work, before
+  its tag; `store` before an App Store or Google Play submission; `dx`, `idiom` and `quarterly`
+  by name.
   Tier 0, `tools/release-doctor.ts`, is a mechanical script that runs before any of them.
   `tools/security-surface.ts` (shipped with the skill, no dependencies) computes which
   security surfaces a diff touches; the security lens may skip only when it says none.

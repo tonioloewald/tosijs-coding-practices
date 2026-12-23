@@ -190,8 +190,9 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   every release; a model review is one pass with a known false-negative rate. Commit the
   record with the review report. — seen in: tjs-lang (board #3529), Snowfox (ISO 27001
   A.8.29)
-- **Tier 1 — always-on (`depth: fast`), any substantive change.** **Correctness, security
-  and blast-radius**, blockers-only verification. Security's first gate is a fast exit,
+- **Tier 1 — always-on (`depth: fast`), any substantive change.** Its lenses are
+  `TIERS['always-on']` in [the workflow](../tools/pre-release-review.workflow.js), the one
+  place tier membership is written; blockers-only verification. Security's first gate is a fast exit,
   taken only when Tier 0's security surface says none, so it costs little where it has
   nothing to do; before, a patch that changed auth or input handling got no security pass unless it
   remediated an earlier finding. An ISO 27001 auditor reviewing a consumer's copy asked for
@@ -201,8 +202,8 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   after a takedown request. **Never keyed to the version letter** — two
   recorded gate-dodges came from letter selection; the trigger is a substantive diff, and
   the version number follows the narrative independently (releasing.md).
-- **Tier 2 — pre-minor (`depth: full`), once per coherent body of work.** Adds
-  **efficiency** and **docs**, and runs security at full verification depth
+- **Tier 2 — pre-minor (`depth: full`), once per coherent body of work.** Its lenses are
+  `TIERS['pre-minor']`; it runs security at full verification depth
   (subsystem-scoped: sandbox/VM, capability boundaries, auth, untrusted input). Diff-level DRY and DX ride inside correctness/blast-radius as framings, not
   separate agents (27% duplicate rate; DX never originated a blocker). **Re-reviews cover
   the remediation diff only** — four runs found blockers introduced by the previous wave's

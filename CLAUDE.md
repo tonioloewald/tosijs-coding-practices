@@ -44,8 +44,9 @@ row, verify against the project and fix it; update the row's "As of" date whenev
   another angle — fix every copy in the same change.
 - Stack divergences go under "Known divergences" in `practices/00-stack.md`; don't
   quietly rewrite the defaults.
-- If you change review criteria in `practices/review.md`, keep
-  `tools/pre-release-review.workflow.js` in sync (and vice versa).
+- If you change a lens's criteria in `practices/review.md`, keep that lens's prompt in
+  `tools/pre-release-review.workflow.js` in sync (and vice versa). Which lenses run in which
+  tier is written only in the workflow's `TIERS`; elsewhere, point to it.
 - **Don't rewrite practices unprompted mid-task — but never stay silent either.** If a doc
   is stale, self-contradictory, or fights what you actually observed, flag it or fix it per
   the protocol; disagreement is signal, not noise (CONTRIBUTING.md "Living documents").
