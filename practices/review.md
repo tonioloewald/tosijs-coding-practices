@@ -2182,7 +2182,10 @@ DOM-building `render()`, `observe` writing to the DOM,
 `await updates()`), then hand-rolled library features (memo, coalescing, list
 rebuilding, `querySelector` for own elements), then edge-case accretion around one
 hand-written mechanism. The checklist lives in the workflow; the reasoning lives in
-[observant-model.md](observant-model.md) and [model-priors.md](model-priors.md). This
+[observant-model.md](observant-model.md) and [model-priors.md](model-priors.md), which the lens
+no longer reads first: without them it found both target classes in 4 replays of 4, at ~20k
+tokens less a run (board #5843, A1, on trial; restore them if an idiom-class defect gets past a
+lean review). This
 is the inverse of the prior-art rule below: here, "this is React-shaped" is the finding.
 — seen in: longtime-listener (Settings › Cloud, 2026-12), the owner ("build once, update in place unless genuinely restructuring"; suspected code bloat)
 

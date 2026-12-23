@@ -157,7 +157,11 @@ Findings here are proposed CHANGES TO THE PRACTICES (or to this repo's agent doc
   {
     key: 'idiom',
     title: 'tosijs idiom: antipatterns and reactisms',
-    checks: `Judge this code as tosijs code, against practices/observant-model.md, practices/model-priors.md, practices/web-components.md and practices/state-and-schema.md (read them first). tosijs is OBSERVANT, not reactive: the DOM is built once and updated pin-point from observed state; there is no UI = f(state), no re-render, no diff. The failure you are hunting is code that imports mainstream habits, or hand-rolls what the library already provides. For each finding, name the idiomatic replacement (the library facility that already does it) and the edge cases the hand-rolled version will keep hitting. A finding here IS "this is React-shaped" — that is the defect, the inverse of the prior-art rule other lenses apply.`,
+    // Ablation A1 (board #5843): no reading list (~20k tokens a run). Replayed lean vs full, 2 runs
+    // each, on two longtime-listener trees: lean found both target classes in 4 of 4. Full runs read
+    // further past gate 0 and found two smaller defects lean didn't. Restore the list if an idiom-class
+    // defect reaches a checklist or the owner from a diff the lean lens reviewed (decide by 2027-02-04).
+    checks: `Judge this code as tosijs code. tosijs is OBSERVANT, not reactive: the DOM is built once and updated pin-point from observed state; there is no UI = f(state), no re-render, no diff. The failure you are hunting is code that imports mainstream habits, or hand-rolls what the library already provides. For each finding, name the idiomatic replacement (the library facility that already does it) and the edge cases the hand-rolled version will keep hitting. A finding here IS "this is React-shaped" — that is the defect, the inverse of the prior-art rule other lenses apply.`,
   },
   {
     key: 'store',
