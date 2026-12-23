@@ -399,7 +399,7 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   diagnosing the measured wave record). A blocker is a **bug report entering the normal
   loop, not an exam question** — "focused on fixing the blocker" instead of writing good
   code is what produced the incomplete-fix waves, and the record shows the mode's
-  signatures: fixes whose shape mirrors the finding's *wording* (the redaction saga patched
+  signatures: fixes whose shape mirrors the finding's *wording* (one tosijs series patched
   four cited addresses across four rounds; the class fix came at round 7), and tests written
   to demonstrate compliance rather than to falsify (every incomplete fix shipped a test that
   could not fail). Remediation is ordinary development: **reproduce first** (a failing-first
@@ -410,9 +410,10 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   fix that looks like normal work is development. The response ladder has a third rung
   above the class: **is the blocker evidence against a design decision?** The instance-fix
   does the thing in front of you; the class-fix closes the category; the design response
-  asks what commitment made the category possible — and the record's best outcome came from
-  there: the redaction series ended not with the class guard (round 7) but with
-  expose-nothing-by-default (a design change that made four patched leaks *unreachable*).
+  asks what commitment made the category possible. That series ended at the third rung: the
+  owner ruled tosijs's agent surface a user interface, not a security layer, and its guards
+  were stripped (tosijs a82c8d7c, e9970774; [code-quality.md](code-quality.md) "First ask
+  whether the gate is meant to be a boundary at all").
   Repeated blockers in one area are a review of the design, not of the fixes. (This is why remediation re-reviews keep
   finding blockers: they compensate for work done outside the normal loop. Fix the mode and
   the re-review default can lighten — see the clearance-evidence question queued in
@@ -486,8 +487,7 @@ is a fact (a re-review found a blocker in your remediation), so this needs no ju
 start. **And it's faster, not slower:** in tjs-lang the planned fix landed sooner than the
 four quick patches before it, which had all failed. Stopping feels like a delay and isn't. **Why it's cheaper** (owner): good code funnels
 a class of problem through a shared guard, so the general fix is one edit at the funnel,
-while instance fixes are one edit per address, each with its own review round. The
-redaction series ended the same way, with one `ContentGuard` replacing per-site checks. If
+while instance fixes are one edit per address, each with its own review round. If
 there's no shared guard to fix, that is itself the finding: create the funnel
 ([code-quality.md](code-quality.md) "Change the funnel, not the consumer"), or, if the class
 can't be funnelled, it's a design question (the third rung). **Look for the guard at the
@@ -1901,83 +1901,26 @@ was still executing accessors that afternoon.
 > "fixed in X, and Y/Z don't have this shape because…" is.
 
 **Escalate to the precondition.** When a lens returns N findings that share one enabling
-condition, **the finding is the condition**, not the N instances.
-— seen in: tosijs 1.9.0 (`v1.8.2..5dea259`)
+condition, **the finding is the condition**, not the N instances: closing one permissive
+default can make every patched instance unreachable at once. — seen in: tosijs 1.9.0
+(`v1.8.2..5dea259`)
 
-> tosijs patched four `describe()` secret leaks across four review rounds. Every one was
-> reachable *only* because `enableAgentInterface()` with no arguments exposed the whole
-> registry. Each fix was correct and each round found the next. Closing the default made
-> all four unreachable and demoted the redaction machinery from "the boundary" to defence
-> in depth. Two MORE addresses of the same invariant surfaced afterwards — the rule's own
-> vindication, since the per-site approach had already been tried six times.
->
-> The tell that you are patching instances: your fix comment says "and this is the
-> durable fix because it cannot drift out of sync." Ask *out of sync with what, in which
-> configurations* — one tosijs gate was keyed to the `closed` posture and was perfectly
-> durable there while the `manifest` posture leaked everything.
+**A guard test needs a positive control.** A negative assertion (`not.toContain(secret)`,
+`toEqual([])`) passes on a fixture that lacks the shapes it guards, so assert the benign thing
+IS present in the same test. An environment can suppress it too: happy-dom's zero geometry hid
+a whole tier from every test. — seen in: tosijs 1.9.0
 
-**A guard test whose fixture contains one of the N shapes it guards is VACUOUS.**
-— seen in: tosijs 1.9.0, twice, and flagged in its own round-3/4 reviews before recurring
+**Mutation-verify every pin, one by one**
+([testing.md](testing.md#a-regression-test-you-wrote-after-the-fix-must-be-seen-to-fail)).
+Watching the suite fail is not watching THIS test fail: two of seven pins passed against the old
+code because an unrelated half of the change cleared their fixtures. Name the pins that didn't
+discriminate and fix them before a changelog claims they did. — seen in: tosijs 1.11.0
 
-> `expect(describe().wiring).toEqual([])` passed while four records leaked, because the
-> fixture held only the element types that were already gated. `expect(json).not.toContain(secret)`
-> passes trivially against an empty map. **Every negative assertion needs a positive
-> control in the same test** — assert the benign thing IS present, or the guard proves
-> nothing about the guard.
->
-> Corollary: **an environment-suppressed assertion is a passing test that tests nothing.**
-> happy-dom returns zero geometry from `getBoundingClientRect`, and tosijs drops
-> zero-area elements — so an entire tier of the agent map was invisible to every test in
-> the suite, in a way no real browser reproduces. If a guard depends on geometry, layout,
-> or timing, make the environment supply it rather than trusting the green tick.
->
-> **The general rule is procedural, not environmental: MUTATION-VERIFY EVERY PIN — run it
-> against the code it is meant to fail on, and record that you watched it fail.**
-> — seen in: tosijs 1.11.0, in the release that *claimed* this discipline
->
-> The environment is only one of the things that can suppress an assertion. A fixture can
-> be cleared by a *different clause of the same predicate*: adopting a shared
-> `isInteractive` changed seven verdicts, and two of the seven pins passed identically
-> against the OLD predicate, because each fixture's evidence sat in a field that the
-> unrelated half of the change also neutralised. No environment involved, no green tick to
-> distrust — the tests simply asserted something both versions already agreed on.
->
-> The CHANGELOG claimed all the changes were "pinned by tests written to fail against the
-> previous predicate, and watched doing so." The author *had* run the mutation and *had*
-> watched N tests fail — and then reported the count as if it covered the whole set,
-> without checking WHICH ones failed. **Watching the suite fail is not watching THIS test
-> fail.** Verify per-pin, name the ones that did not discriminate, and fix them before the
-> claim ships.
-
-**A guard threaded as a PARAMETER is not a guard until every harvest calls it.**
-— seen in: tosijs 1.8.3 → 1.11.0, seven times, for one invariant
-
-> `describeElement(el, withheld?: ContentGuard)` received the guard and asked it in
-> exactly two of its harvests. The attribute harvest below — `href`, `placeholder`,
-> `title`-as-name, a checkbox's `checked` — ran unguarded, so a reset token in an `href`
-> was published in cleartext **beside a `text` on the same record that had been correctly
-> withheld.** A response that contradicts itself is the tell.
->
-> The `ContentGuard` had been introduced *specifically* as the consolidation that ended
-> per-site restatement of this rule. It still reached two of the sites in the function it
-> was passed to. **Consolidating a rule into a parameter moves the duplication from the
-> logic to the CALL SITES, where it is invisible** — nothing type-checks "did you ask?"
->
-> Two durable moves:
-> - **Enumerate the addresses in the guard's own docstring**, and treat adding a harvest
->   without adding an address as the defect. A guard that cannot say where it applies is
->   a convention, not a mechanism.
-> - **Assert on the secret SUBSTRING in the whole serialized response, never on a named
->   field.** `expect(JSON.stringify(describe())).not.toContain(token)` is inherited
->   automatically by whatever harvest someone adds next; `expect(rec.href).toBeUndefined()`
->   protects exactly one field forever. The suite here had 17 `data-tosi-secret` tests and
->   two token-in-`href` fixtures, and could not have caught this — both anchors were
->   **unwired**, so they passed for a reason unrelated to secrecy.
->
-> And check the other direction in the same commit: the fix must ask the **secrecy** arm,
-> not a combined secrecy-and-scope guard, or it strips ordinary data (here: the
-> destination of every out-of-scope link). Over-redaction is this class's second failure
-> mode and it has shipped too — write the over-redaction control test alongside.
+**A guard passed as a parameter is a guard only where it is asked.** Consolidating a rule into a
+parameter moves the duplication to the call sites, where nothing type-checks "did you ask?": list
+the addresses in the guard's docstring, and assert on the whole serialised output, not a named
+field. This is for a real boundary only ([code-quality.md](code-quality.md) "First ask whether the
+gate is meant to be a boundary at all"). — seen in: tosijs 1.8.3 → 1.11.0
 
 **Comment-vs-code.** Prose doesn't execute. A validator commented _"matches declarations at
 statement level (not inside strings/comments)"_ did no such thing — the claim was in the
