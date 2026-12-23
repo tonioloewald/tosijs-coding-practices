@@ -306,12 +306,3 @@ That is the whole ceremony. **No DNS change** (a `*.dev` wildcard already resolv
   files of it with a live preview token. Ignore `/docs.last-good/` (or whatever `<outputDir>.last-good`
   is) alongside `outputDir`, before running `bun start` in a repo for the first time.
   — seen in: manta-recon (2026-10-16, commit `59db32c`)
-
-## Project-specific practices
-
-**haltija**
-- Isolate concurrent server instances by **process/port, not in-app session routing** — one
-  server per project via `--port`/`--name` (registered in `~/.haltija/servers/<name>.json`).
-  "Process boundary is the isolation primitive" (a per-request session-token scheme was
-  deleted after repeated regressions). For CI browser E2E use `haltija --headless`/`--ci`
-  driving JSON fixtures via `POST /test/run`, not `bun test`.

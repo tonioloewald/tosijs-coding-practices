@@ -928,6 +928,36 @@ exercise the branch, and assert on the store's own observable (`new IndexedDBLog
   — seen in: react-tosijs 1.1.0–1.2.0
   (`tests/setup.ts`, `tests/subscription-churn.test.tsx`)
 
+### Generate the hostile input from the code's own shapes, and pin what it refuses
+
+- **Every documented guarantee is a test obligation: pin the REFUSED input, not only the accepted
+  one.** tosijs-schema documented `additionalProperties: false` from 1.0 and enforced it in 1.5.0;
+  a test even codified the bug ("Actually passes - validator doesn't check this").
+- **An enforcement mirror is an allowlist exported from beside the enforcement walk**, gated where
+  the boundary is constructed, with a table test giving each member a passing and a failing case
+  (review.md, "allowlist, refuse"). Where the language allows, key it by the options type, so a
+  member added without a classification fails to compile.
+- **The set a check walks must equal the set the read resolves.** `Object.entries` walks own
+  enumerable keys; `table[op]` reaches inherited keys, non-enumerable ones and getters. Validate
+  `Reflect.ownKeys` data properties, then have the code read a frozen null-prototype snapshot of what
+  was checked, the options container included: a getter can answer the check one way and the run
+  another (tjs-lang 0.14.0, where re-reviews moved the same defect up one level each time).
+- **Generate the bad values the way you generate the bad keys** (review.md, "Any lookup keyed by
+  untrusted text is own-property only"): every kind JSON carries at every slot, the slots taken
+  from the schema; **at least two records in every table and list, with the bad value in each
+  position** (one record never runs a sort, a find or a comparison); every reader the code has, not
+  a hand-picked few; stored state generated from the code's own store reads, including values whose
+  conversion throws (`{ toString: 1 }`). Generated means recorded or parsed from the code, failing
+  for a read with no row, not a list typed by hand.
+- **Range-check times on outside data only.** Run the round trips under a clock wrong both ways,
+  and order each pair of the device's own events by what the store holds, never by the clock.
+- **Fail closed on what the contract can't express:** boolean schemas are legal JSON Schema
+  (`properties: {k: false}`), and a documented `true | Error` surface makes an internal throw
+  (`new RegExp(userPattern)`) a contract bug.
+
+— seen in: tosijs-schema 1.5.0, tjs-lang 0.14.0, a closed-source app's re-reviews (two of whose
+blockers were fixes to minors)
+
 ## A test that fails when the code is right is a defect in the test
 
 The lived pattern (owner): you establish the code works — by dogfooding, by driving it — and
@@ -1398,70 +1428,3 @@ the gate: a `bun audit` list is also a prompt to **delete an unused dependency**
 vestigial `vitest` alongside `bun:test`, a lib used in one compile-only file) — which removes a
 whole vulnerable chain and sometimes uncovers dead code. — seen in: tosijs-ui (build-gated),
 tjs-lang (test-lane + `audit-exemptions.ts`)
-
-## Project-specific practices
-
-### tjs-lang
-- Normal loop is `bun run test:fast` (`SKIP_LLM_TESTS=1 SKIP_BENCHMARKS=1`); full `bun test`
-  needs a local LM Studio chat+embedding server. Attack scenarios live in `src/use-cases/`
-  (e.g. `malicious-actor.test.ts`); aim ~98% lines on `src/vm/runtime.ts`, 80%+ overall.
-- The model-dependent tests follow the three-lane split above: deterministic client coverage
-  (`src/batteries/llm-transport.test.ts`, fixture server, in `test:fast`); a live smoke
-  (`models.integration.test.ts`, in the gate); and AJS grokkability as an advisory rate lane
-  (`bun run test:grok`, behind `RUN_GROK_TESTS`, pinned model, never blocks).
-
-### tosijs-schema
-- Keep an explicit `src/coverage.test.ts` targeting hand-audited edge cases (`s.null` vs
-  `s.undefined`, `x-tjs-undefined`) alongside a written `COVERAGE.md`, rather than trusting a
-  line-coverage number.
-- **Every documented/marketed guarantee is a test obligation — pin the REFUSED input, not just
-  the accepted one.** `additionalProperties: false` was documented since 1.0 and enforced only
-  in 1.5.0; the suite even had a test codifying the bug ("Actually passes - validator doesn't
-  check this"). — seen in: tosijs-schema (v1.5.0 review, repeated fail-open blockers of this
-  one class).
-- **The fix for an enforcement mirror is an ALLOWLIST exported from beside the enforcement
-  walk, gated at the boundary's construction — not a denylist plus a drift test.** A denylist
-  of "known unenforced" keywords fails open by construction on typos (`minumum`), unknown spec
-  keywords, and everything added later; tosijs-schema's v1.5.0 wave-4 deleted its denylist for
-  exactly this reason. Pair the allowlist with a table-driven test proving every member
-  genuinely enforced with a passing AND failing case (src/schema.test.ts's ENFORCED_KEYWORDS
-  table is the copyable template). Prototype-named keys (`constructor`, `toString`,
-  `__proto__`) belong in every gate's refused-input tests — key membership must use
-  `Object.hasOwn`, since `in` walks the prototype chain. Generate those keys rather than listing
-  them: every name of `Object.prototype` (and `Function.prototype`), at every level, through the
-  whole round trip (review.md, "Any lookup keyed by untrusted text is own-property only"). Then
-  the VALUES the same way: every kind JSON carries (and a time past any clock, a fraction where a
-  whole number belongs) at every slot, the slots taken from the schema, **with at least two records
-  in every table and list and the bad value tried in each position**: one record never runs a
-  sort, a find or a comparison, and a one-record fixture passed while a second show without a title
-  stopped an app opening. Call every reader the code has (all its functions less a named list of
-  the ones that change it, each name checked to exist), not a hand-picked few. Persisted state is
-  outside data too: generate the stored-state test from the code's own store reads (each table and
-  key, each member, every value), including values whose conversion throws (`{ toString: 1 }`:
-  read a stored number by its kind, never `Number()` it). And a range check on times belongs on
-  outside data only: run the round trips under a clock wrong both ways and put right, so the
-  device's own records are never judged by its own clock; and cover each PAIR of the device's own
-  events that a merge orders by time (unfollow then follow again, choose then unfollow), not one
-  event alone: order them by what the store holds (a follow stamped later than the removal it
-  undoes), never by the clock. "Generated from the code's own store reads" means recorded or
-  parsed from the code, failing for a read with no row, not a list typed by hand. — seen in: a
-  closed-source app's re-reviews (2026-12-13, its range fbb83c1..896d920; two of its blockers
-  were fixes to minors) Stronger still where the language allows it: key the
-  allowlist by the options TYPE (`{ [K in keyof Required<Opts>]: Kind }`), so a member added
-  without a classification fails to compile — a runtime test cannot do that. And **the set a
-  check walks must equal the set the read resolves**: `Object.entries` walks own enumerable
-  keys, while `table[op]` reaches inherited keys, non-enumerable ones and getters, at READ
-  time. Validate `Reflect.ownKeys` data properties of a plain object, then have the runtime
-  read a frozen null-prototype SNAPSHOT of what was checked (or check at the read, for a
-  table that is shared and written). Snapshot the CONTAINER too — an options object validated and then read
-  again lets a getter answer the check one way and the run another; read each option once
-  into a frozen record and have the code read only that (re-reviews 13→14→15 moved the same
-  defect up one level each time) — seen in: tjs-lang 0.14.0 (`804e721..`, final
-  re-reviews 10-14, where a quota switched off five different ways). Boolean schemas are legal JSON Schema
-  and ignoring them fails open on `properties: {k: false}`. And a documented `true | Error`
-  surface means internal throws (e.g. `new RegExp(userPattern)`) are contract bugs — fail
-  closed. — seen in: tosijs-schema v1.5.0 waves 3-5.
-
-### loewald-dot-com
-- Prefer emulator-free tests that feed `(data, existing, userRoles)` and assert the outcome —
-  they dissolve the skip-guarded-integration-test problem for the validate/write/provenance path.

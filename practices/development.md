@@ -518,41 +518,6 @@ When you finish substantive work, ask whether you learned something that would h
 time if it had been written down. Project-specific → the project's `CLAUDE.md`. Cross-project
 → contribute it here (`../CONTRIBUTING.md`).
 
-## Project-specific practices
-
-_(dev-loop quirks that haven't earned a cross-project rule yet)_
-
-- **tosijs** — `bin/site.ts` is the *only* build entry; it wraps `tosijs-ui/site` and also owns
-  library bundling via `Bun.build` into `dist/{index.js IIFE, module.js ESM, main.js CJS}` plus
-  `module.debug.js`/`module.safe.js`. Don't add side-channel build scripts — they miss version
-  stamping, doc generation, and the debug/safe variants.
-- **tjs-lang** — the `bunfig.toml` alias (`tjs-lang` → `./src/index.ts`) + `.tjs` preload only
-  apply *inside* the repo; scripts in `/tmp` resolve to `node_modules` instead. Use absolute
-  `src/...` paths for experiments outside the tree.
-- **lukko** — keep all Node/Bun APIs (`fs`, `path`, `os`, `Bun.spawn`) in `serve.ts` and its
-  imports; the browser entry (`src/main.ts`) must be pure UI talking to the server over
-  fetch/SSE, or `Bun.build`'s browser target breaks. Use explicit `.js` extensions in relative
-  TS imports.
-- **haltija** — respect build-step ordering in `scripts/build.ts`: the IIFE component bundle
-  (`dist/component.js`) must be built *before* embed-assets, since the server bundle embeds the
-  widget. Don't reorder.
-- **loewald-dot-com** — emulators run *compiled* code from `functions/lib/`; `cd functions &&
-  bun run build` and restart emulators after any functions change or you're testing stale code.
-- **static-assets** — keep heavy/binary/paid-bundle assets OUT of git; commit only
-  `metadata.json` + directory structure (the manifest) and repopulate `assets/**` before
-  deploying. A fresh clone has the manifest, not the payload, by design.
-- **tosijs-product** — when embedding raw HTML in README/markdown (rendered by `marked` with no
-  sanitizer, then hydrated), keep the whole `<style>`+custom-element block free of blank lines
-  (CommonMark ends a raw-HTML block at the first blank line) and scope its CSS under a wrapper
-  class.
-- **kith-email** — never build tosijs id-path values containing `[`, `]`, `/`, or spaces;
-  sanitize with `str.replace(/[\[\]\/\s]/g, '_')` or you corrupt path parsing and bindings.
-- **tosijs-editor** — `bun run format` references eslint/prettier that aren't declared as devDeps and
-  have no config file; a fresh clone hits "command not found" — invoke via `bunx` or install
-  first.
-- **tosijs-schema** — generate user-facing docs from executable code (`bun examples.ts >
-  examples.md` during `pack`) so docs can't drift from real behavior.
-
 ## A command line refuses what it doesn't understand
 
 An unknown flag is an error: exit non-zero, name it, and suggest the nearest known flag.

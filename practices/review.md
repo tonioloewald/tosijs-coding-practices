@@ -2223,31 +2223,3 @@ is the inverse of the prior-art rule below: here, "this is React-shaped" is the 
   are the ones no task named. In one tjs-lang session it surfaced a stale generated artifact,
   an unfixed sibling of a just-fixed security bug, and a quota bypass in code shipped hours
   earlier — all after "ready to tag". — seen in: tjs-lang
-
-## Project-specific practices
-
-### tosijs-3d
-
-- `RELEASING.md` is an agent-scoped release runbook: stop dev server → clean-tree check
-  (ignoring `docs/` churn) → bump → build → verify → commit → tag, and the agent STOPS —
-  `npm publish` and `git push` are human-only. Worth mirroring where releases are agent-run.
-
-### tjs-lang
-
-- **Lens 0 answer:** tjs-lang is a **language + a sandbox VM + a published library**, so all
-  three sets of standing obligations apply at once. Concretely: a codegen bug ships into
-  every consumer's output without them changing anything; the _semantics_ of operators are a
-  contract, so escapes must exist before a rule tightens (`unsafe`, the `Legacy*` bridges);
-  adversarial input is the normal case for the VM; and it compiles itself, so a defect can
-  hide behind itself — which is why the dogfood corpus is pinned at 100%.
-- Run `docs/review-lenses.md` alongside the nine. Four of its five are the cross-cutting
-  checks above; the fifth is **adversarial** and is genuinely project-specific: AJS is an
-  AST interpreter rather than a sandboxed realm, so published sandbox escapes have no direct
-  analogue — there's no `Function` to reach. The value is in TRANSLATING them ("what is the
-  AJS equivalent of this CVE?"), which is what surfaces undefended classes.
-
-### tosijs-product
-
-- Before building a tosijs-ui/site project, verify no `docPaths` entry overlaps `outputDir`
-  (`docs/`) — `buildSite` does `rm -rf docs/` first without validating overlap, so an
-  overlapping source path is silently destroyed and the build "succeeds" empty.

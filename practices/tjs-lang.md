@@ -278,28 +278,3 @@ The VM is **capability-based (zero IO by default) and fuel-metered** — every a
 - Framework is `bun:test` (describe/it/expect). Gate slow/LLM-dependent tests behind env
   flags (e.g. `SKIP_LLM_TESTS=1 SKIP_BENCHMARKS=1` for the fast loop) and keep
   security-critical VM coverage high (target ~98% on the sandbox executor). — seen in: tjs-lang
-
-## Project-specific practices
-
-### tjs-lang (the language repo itself)
-
-- Full build is `bun run make` (rm dist, format, grammars, editors, tsc declarations, esbuild
-  bundles). **Never add a `build` script** — `bun build` is a Bun builtin, so `bun build` and
-  `bun run build` would diverge; the clean-build task is deliberately named `make`.
-- Browser TS→TJS transpilation only works via **esm.sh** for the TypeScript compiler
-  (jsDelivr/esm.run time out on the ~10MB CJS bundle, skypack is dead);
-  `DEFAULT_TYPESCRIPT_URL = https://esm.sh/typescript@5`.
-- Playground examples are markdown-with-code-blocks under `guides/examples/{tjs,ajs}/`, not
-  raw `.tjs` files — after editing run `bun run docs` and commit the regenerated
-  `demo/docs.json`.
-- Deploy the playground with **`bun run deploy:hosting`** (hosting only — demo→`.demo/`, then
-  `firebase deploy --only hosting`). Use `bun run deploy` **only when Cloud Functions changed** —
-  it additionally runs `functions:deploy`, so a bare `deploy` needlessly redeploys functions on
-  every site refresh. Cloud Functions self-host TJS (`functions/src/*.tjs` emitted via `tjs emit`).
-
-### lukko
-
-- Keep all Node/Bun APIs (fs, path, Bun.spawn) server-side; the browser bundle must be pure
-  UI talking to the server via fetch + SSE, or `Bun.build`'s browser target breaks.
-- `Bun.serve` idle-timeout + SSE-buffer flush for long agent streams: see
-  [performance.md](performance.md) (canonical, under lukko).

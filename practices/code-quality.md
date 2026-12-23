@@ -625,32 +625,6 @@ self-test. See "A fix applied at one site is not applied" below, and the review'
 podcast app (generic refusals, role words removed from its string table); tosijs-coding-practices
 #5062.
 
-## Project-specific practices
-
-### kith-email
-- Keep the strict flag set explicit in `tsconfig`: `noUncheckedIndexedAccess`,
-  `noImplicitOverride`, `noFallthroughCasesInSwitch` — array/record access is treated as
-  possibly-undefined on purpose.
-
-### tosijs-schema
-- Keep **type-level tests in a separate `*.types.ts` file** verified only by `tsc --noEmit`
-  (they hold intentional `@ts-expect-error` lines + `assertType<T>()` no-ops). Running that
-  file under `bun test` is a category error — it asserts compile-time failures, not runtime
-  behavior. `*.typecheck.ts` is equally good: what matters is that `bun test` skips the
-  suffix, a `typecheck` script runs it (`tsc --noEmit -p tsconfig.typecheck.json`), and
-  `prepublishOnly` runs that script. — seen in: tosijs-schema, react-tosijs 1.2.0
-
-### tjs-lang
-- **Don't name the full-build script `build`.** `bun build` is a Bun builtin; a `build`
-  script means `bun build` silently runs the builtin while `bun run build` runs your script.
-  Name the clean-build task `make` instead.
-
-### loewald-dot-com
-- Before touching `access.ts` or the write/validate path, read the "Design invariants"
-  section of `ROADMAP.md` and treat those decisions as settled — relitigating them
-  reintroduces designed-out bug classes (keep `Invalid` "fix payload" and `Denied` "don't
-  retry" distinct).
-
 ## A fix applied at one site is not applied
 
 **The single most expensive defect class in tjs-lang 0.13.x.** It produced a blocker in

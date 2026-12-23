@@ -197,6 +197,11 @@ These recur in every app in the ecosystem. Internalize them.
   version, even when old data stays readable, because mixed-version deployments break.
   — owner, 2026-11-01; seen in: tosijs-encrypt (board #3615)
 
+**A field the access policy reads is never writable by the subject it judges.** Provenance
+fields (`_lastWriteRole`, `_modifiedBy`, revision trails) are stamped by the write path, and
+policies decide on them; put one in any role's writable set and the lock is forgeable.
+— seen in: loewald-dot-com
+
 ## Sync
 
 - `share.ts` — cross-tab sync via `BroadcastChannel` + IndexedDB (delta `{path, value}`).
@@ -215,49 +220,3 @@ These recur in every app in the ecosystem. Internalize them.
   tests** — never a copy living only in the test file (severed propagation; see testing.md
   "What to test" and review.md lens 9). — seen in: kith-email (original copy-in-test form),
   tosijs-3d (the corrected three-file shape)
-
-## Project-specific practices
-
-### tosijs-3d
-- Split engine-driven simulation into three files by role: a logic-free boundary-types file
-  (`world-contract.ts`), a pure deterministic store (`world-store.ts` — Babylon-free, ids from
-  a counter, no wall-clock/random), and a disposable one-way view (`world-view.ts`, store→mesh
-  reconciliation). One-way data flow means the render layer can never desync the sim, and the
-  store is fully unit-testable / headless-drivable. Bake hard rules into the types.
-
-### react-tosijs
-- Bridge tosijs into React with a hook mirroring `useState` exactly:
-  `const [value, setValue] = useTosi(path)`, writing back via `xin[path] = value`. Accepts a
-  string path or a xinProxy (resolved via `xinPath`). Since 1.2.0 it is built on
-  `useSyncExternalStore`; the 1.0.x `useEffect` with no dependency array re-subscribed on
-  every render, which was a bug, not a design. — seen in: react-tosijs 1.2.0
-
-### tjs-lang
-- Import schema from `tjs-lang/schema`, not tosijs-schema directly — it re-exports the full
-  surface and auto-registers `createPredicateEvaluator()` (`$predicate` support) on import.
-  Batteries-included and side-effectful; don't register the evaluator yourself. Requires
-  `tosijs-schema@^1.4.0` (the `setPredicateEvaluator` hook).
-
-### loewald-dot-com
-- Register a collection by assigning to the `COLLECTIONS` map
-  (`COLLECTIONS.post = { schema, unique, validate, access }`) **and** adding a side-effect
-  `import './<name>'` in `functions/src/index.ts`. Configs self-register on import; a config
-  never imported silently doesn't exist (deny-by-default → silent 404s). Easy to forget the import.
-- Never put system-owned provenance fields (`_lastWriteRole`, `_modifiedBy`, revision trails)
-  into any role's writable field set — the write atom stamps them, and policies read them for
-  access decisions. If the subject can write a field the policy reads, the lock is forgeable.
-- The `CollectionConfig` pattern (schema + unique + cacheLatencySeconds + `validate(data,
-  roles, existing)` + role→FieldAccessMap) is a reusable server-side, field-level RBAC model
-  over Firestore.
-
-### haltija
-- Define every REST endpoint once in `src/api-schema.ts` via the `s` builder + `endpoint()`
-  helper; the same schema drives validation, router, self-documenting GET, MCP tools, and docs.
-  A `SCHEMA_FINGERPRINT` tracks API changes for cache invalidation. Deprecate an endpoint by
-  prefixing its summary `[Deprecated]` and starting its description `Deprecated: Use X instead`
-  (the router auto-adds deprecation headers).
-
-### lukko
-- Define atom input/output schemas with the `s` builder; atoms validate I/O through
-  tosijs-schema adapters. `defineAtom` + `CapabilityRegistry` (locality/category/cost/timeout)
-  is a reusable schema-validated, capability-token tool system for any LLM agent app.

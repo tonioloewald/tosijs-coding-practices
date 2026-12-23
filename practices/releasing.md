@@ -1131,6 +1131,13 @@ For npm **pre-releases**, `npm publish --tag beta` is mandatory — without the 
 the beta as `latest` and a bare `npm install <pkg>` pulls it. Pair it with
 `gh release create --prerelease`. — seen in: haltija
 
+**A prerelease channel never moves backwards in semver.** `beta` sorts below `rc`, so after
+`0.7.0-rc.1` a `0.7.0-beta.6` made `bun add pkg@next` write `^0.7.0-beta.6`, which resolved back
+to the older rc.1, and `bun update` called the downgrade an upgrade. The dist-tag was right; range
+resolution was what went wrong. Before cutting one, check that the new version is the semver-max of
+everything already published on that channel: the successor to `-rc.N` is `-rc.N+1`, never a beta.
+— seen in: haltija 0.7.0
+
 **In a repo with `publish.yml` this is automatic:** the workflow derives the dist-tag from the
 version (`beta`/`rc`/`alpha`, else `latest`), refuses any other prerelease id, gives a release on
 an older line `latest-<line>` instead of `latest`, and verifies after publishing that `latest`
@@ -1360,68 +1367,6 @@ apparatus; the traps below are the incident-derived part.)_
   4 in one release there, and one of the new ones could not run at all.
   Treat an increase as a build failure, or make the checker able to see it.
   (Same range.)
-
-## Project-specific practices
-
-### tosijs-schema
-
-- Gate publish behind one `pack` script wired to `prepublishOnly`, chaining the whole quality
-  run so nothing ships stale: `bun test && tsc --noEmit && bun bench.ts && regenerate docs &&
-build cjs && build minified esm && emit .d.ts && show-size`. Ship only `./dist` (`files: ["dist"]`).
-
-### kith-email (Tauri desktop DMG)
-
-- Release via `bun run release` (`./scripts/build-release.sh`): Tauri notarizes/staples the
-  `.app` but **not** the `.dmg` wrapper, so the script additionally submits the DMG to
-  `notarytool` and `stapler`-staples it. Verify with
-  `spctl -a -t open --context context:primary-signature <dmg>` — expect `Notarized Developer ID`.
-  An un-stapled DMG is Gatekeeper-rejected even when the inner app is fine.
-
-### haltija (npm + Electron DMG)
-
-> **These per-project sections are DELTAS from the canonical flow above, never replacements for
-> it.** Run the canonical steps; the section below only says where this project differs. A restated
-> sequence silently overrides the canonical one, and the step it drops is always the last one —
-> haltija's row sat fifteen tags stale because both places an agent reads when releasing it
-> (`AGENTS.md` and this section) restated the flow as self-contained and ended at `npm publish`,
-> so step 9 was never reached. `grep -ri scoreboard` in the haltija repo returned zero hits.
-
-- Bump BOTH `package.json` and `apps/desktop/package.json` (the build stamps `src/version.ts`
-  from the root one), then the fixed sequence: build → `bun test src/` 100% green → commit →
-  annotated tag → push commits AND tag → `gh release create` → `npm publish`.
-- **A schema change must be committed with its rebuild.** `bun run build` regenerates `API.md`,
-  `DOCS.md`, `llms.txt`, `bin/hints.json`, and `apps/mcp/src/endpoints.json` from
-  `src/api-schema.ts`; the `docs-drift` CI workflow re-runs the build and fails if any of them
-  differ. Same idea as [Regenerate generated files, then verify they're in
-  sync](#regenerate-generated-files-then-verify-theyre-in-sync), enforced in CI.
-- **A prerelease channel NEVER MOVES BACKWARDS IN SEMVER.** Before cutting one, check that
-  the new version sorts **above** whatever the channel's dist-tag currently points at:
-
-  ```sh
-  npm view <pkg> dist-tags        # what next/beta/rc points at today
-  npx semver -r "^<new-version>" <that-version> <new-version>   # the new one must win
-  ```
-
-  Measured failure: `0.7.0-rc.1` was published, work continued, and `0.7.0-beta.1…6` were
-  published after it. Semver sorts `beta` **below** `rc`, so `bun add pkg@next` wrote
-  `^0.7.0-beta.6` and then resolved **backwards** to rc.1 — three-days-older code than the
-  adopter installed — and `bun update` reported the downgrade as an **upgrade**.
-  `maxSatisfying([…], '^0.7.0-beta.6')` returns `0.7.0-rc.1`; reproduce it before disbelieving
-  it. The successor to `-rc.N` is `-rc.N+1`, **never** a beta.
-
-  The existing `npm view dist-tags` check cannot catch this: the dist-tag was _correct_, and
-  RANGE RESOLUTION was what went wrong. So assert the stronger property — the version you are
-  about to publish is the semver-max of everything already published on that channel. Only a
-  stable release un-inverts a channel this has happened to, since it sorts above every
-  prerelease.
-
-- **Betas take the same sequence with two deltas**: `gh release create --prerelease` and
-  `npm publish --tag beta` (see [Tagging](#tagging) — the dist-tag is not optional). The flags
-  cut both ways: pass them on a _stable_ release and the version lands under the `beta`
-  dist-tag, so `npm install haltija` keeps serving the previous release and nobody gets the fix.
-  Decide stable-vs-beta before you type either command.
-- DMG notarization is on-demand, not part of either loop; set `APPLE_API_KEY_ID` before
-  overwriting `APPLE_API_KEY` or notarization fails with a JSON parse error.
 
 ## `npm deprecate` is for "you cannot get the fix by updating"
 
