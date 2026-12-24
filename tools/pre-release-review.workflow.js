@@ -651,7 +651,7 @@ Produce a triaged report:
 - **ROUTE BY LENS — findings do not all belong in the same place.** Put each follow-up under the right destination heading:
   - lenses correctness/efficiency/dryness/docs/coverage/dx/idiom/security -> blockers and verified majors are fixed now; a deferred major or an unfixed security finding is filed to this repo's board (\`TODO.md\` if it isn't on the board); minors and nits stay in the report.
   - lens **ecosystem** -> **filed with the OWNING project** (name the tool and the missing seam): a task on its board if enrolled, otherwise an issue on its GitHub; GitHub-filed ones mirrored in this repo's \`UPSTREAM.md\`. NEVER a direct edit to another repo — agents stay in their own repo unless the human signs off. Also list any incoming open issues this release should have addressed or should now close.
-  - lens **practices** -> a change to the shared \`tosijs-coding-practices\` repo (name the doc), and/or this repo's CLAUDE.md/AGENTS.md.
+  - lens **practices** -> a change to the shared \`tosijs-coding-practices\` repo (name the doc), and/or this repo's CLAUDE.md/AGENTS.md for an instruction; a ruling or history goes in this repo's DECISIONS.md, read when relevant (CLAUDE.md has a size budget: release-doctor's instructions budget).
 - **ecosystem and practices findings rarely BLOCK** — they compound. Do not let them drag the verdict to BLOCK unless something is actively broken; but never drop them either.
 
 reportMarkdown must be a complete, ready-to-read report: a one-line verdict, a per-lens summary, the blockers, then follow-ups as checkbox lines **grouped by destination** (this repo's board or \`TODO.md\` / the owning project's board or GitHub / shared practices / report only), then any completeness gaps.`,

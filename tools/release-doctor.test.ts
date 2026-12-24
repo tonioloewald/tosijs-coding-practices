@@ -107,3 +107,33 @@ describe('release-doctor', () => {
     expect(out).toContain('✅ review verdicts')
   })
 })
+
+describe('release-doctor instructions budget', () => {
+  const withBudget = (budget?: number) =>
+    JSON.stringify({ name: 'x', version: '0.1.0', license: 'Apache-2.0', ...(budget === undefined ? {} : { releaseDoctor: { instructionsBudget: budget } }) })
+  const claude = 'x'.repeat(900) + '\nSee @docs/rules.md and ` @not/this.md`, and @types/node.\n```\n@not/this.md\n```\n'
+  const files = (budget?: number) => ({
+    'package.json': withBudget(budget),
+    'CHANGELOG.md': '## [0.1.0]\n\n- First.\n',
+    'CLAUDE.md': claude,
+    'docs/rules.md': 'y'.repeat(500),
+    'not/this.md': 'z'.repeat(5000),
+  })
+  const bytes = Buffer.byteLength(claude) + 500
+
+  test('an imported file counts, a code-span mention does not, and no budget warns with today\'s size', () => {
+    const out = doctor(repo(files()))
+    expect(out).toContain(`⚠️  instructions budget — CLAUDE.md, docs/rules.md load into every session`)
+    expect(out).toContain(`"instructionsBudget": ${bytes}`)
+  })
+
+  test('within budget passes; past it warns; past double fails', () => {
+    expect(doctor(repo(files(bytes)))).toContain('✅ instructions budget')
+    expect(doctor(repo(files(bytes - 10)))).toContain('⚠️  instructions budget — CLAUDE.md, docs/rules.md: 1.5 KB')
+    expect(doctor(repo(files(Math.floor(bytes / 2) - 1)))).toContain('❌ instructions budget')
+  })
+
+  test('a repo with no instructions files has nothing to budget', () => {
+    expect(doctor(repo({ 'package.json': withBudget(), 'CHANGELOG.md': '## [0.1.0]\n\n- First.\n' }))).not.toContain('instructions budget')
+  })
+})

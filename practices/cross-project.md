@@ -301,7 +301,8 @@ local prose for genuine **project-specific overrides** (which belong there — l
 precedence). A paraphrased practice is a severed propagation path: the shared entry gets
 sharpened and the local copy silently ages into last quarter's advice, with nothing checking
 the drift. If a practice feels worth restating locally, that's a signal to sharpen the shared
-entry until the link alone suffices.
+entry until the link alone suffices. It loads every session, so it holds instructions only, under
+release-doctor's `instructions budget`; rulings and history go in a linked `DECISIONS.md`.
 
 — follows from the propagation-path argument in the README; the failure mode is the same
 stale-twin drift seen inside this repo (CONTRIBUTING "grep for the parallel mention")

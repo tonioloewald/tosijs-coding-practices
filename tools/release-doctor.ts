@@ -674,6 +674,50 @@ const buildScript = declaredBuild
 }
 
 /*
+The always-loaded instructions have a budget that only goes down.
+
+CLAUDE.md, AGENTS.md and every file they @-import load into every session in the repo and every
+review agent. tosijs-3d's session started at ~60k tokens against a median of 8.5k, so one
+always-on review cost ~374k tokens before any code was read; tosijs-ui's CLAUDE.md was 85 KB,
+mostly rulings and incident history, and it asked for this check (board #5429). Only tracked files
+count: MEMORY.md is machine-local and invisible here. WARN past the budget, FAIL at double
+(documentation-surface.md "Size-gate the core discovery surfaces").
+*/
+{
+  const root = process.cwd()
+  const tracked = new Set((await run(['git', 'ls-files'])).out.split('\n').filter(Boolean))
+  const seen = new Map<string, number>()
+  const visit = (rel: string, depth: number) => {
+    if (seen.has(rel) || depth > 5 || !tracked.has(rel)) return
+    const text = readFileSync(join(root, rel), 'utf8')
+    seen.set(rel, Buffer.byteLength(text))
+    // `@path` imports, outside fenced code and inline code; an `@scope/pkg` that isn't a file is ignored.
+    const prose = text.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '')
+    for (const m of prose.matchAll(/(?:^|\s)@((?:\.{1,2}\/)?[\w.-]+(?:\/[\w.-]+)*)/g)) {
+      const target = join(rel, '..', m[1]).replace(/^\.\//, '')
+      if (tracked.has(target)) visit(target, depth + 1)
+    }
+  }
+  for (const f of ['CLAUDE.md', 'AGENTS.md', join('.claude', 'CLAUDE.md')]) visit(f, 0)
+  const bytes = [...seen.values()].reduce((a, b) => a + b, 0)
+  const size = (n: number) => `${(n / 1000).toFixed(1)} KB (≈${Math.round(n / 4000)}k tokens)`
+  const files = [...seen.keys()].join(', ')
+  const budget = pkg.releaseDoctor?.instructionsBudget
+  const cut = 'CUT: move rulings, history and indexes to a file read when relevant (DECISIONS.md), and keep instructions'
+  if (!seen.size) {
+    // Nothing always-loaded: nothing to budget.
+  } else if (typeof budget !== 'number') {
+    add('instructions budget', 'WARN', `${files} load into every session: ${size(bytes)}, with no budget. Set package.json "releaseDoctor": { "instructionsBudget": ${bytes} } (bytes, today's size; lower it as you cut, never raise it)`)
+  } else if (bytes > 2 * budget) {
+    add('instructions budget', 'FAIL', `${files}: ${size(bytes)}, over double the budget of ${size(budget)}. ${cut}`)
+  } else if (bytes > budget) {
+    add('instructions budget', 'WARN', `${files}: ${size(bytes)}, ${bytes - budget} bytes over the budget of ${size(budget)}. ${cut}`)
+  } else {
+    add('instructions budget', 'PASS', `${size(bytes)} of ${size(budget)}${budget - bytes > budget / 10 ? `; lower releaseDoctor.instructionsBudget to ${bytes}` : ''}`)
+  }
+}
+
+/*
 Dependency declarations as a release gate — tosijs-ui#61 §2.
 
 Eight issues on that repo are one missing script: peers whose range excludes the

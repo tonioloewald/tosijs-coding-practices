@@ -134,23 +134,21 @@ is disabled within a week. It is an instrument you *run and read* when changing 
 
 ### 4. Size-gate the core discovery surfaces
 
-Prompts and READMEs do not decay on their own. Each addition is individually reasonable, nobody is
-ever assigned "delete something", and five years later it is a manual that competes with the user's
-actual task for attention and context.
+Each addition to a prompt or README is reasonable, nobody is assigned "delete something", and it
+grows into a manual that competes with the task for context. A byte ceiling makes that an explicit
+decision. A repo's own CLAUDE.md, AGENTS.md and their imports have one in release-doctor
+(`instructions budget`, set in `releaseDoctor.instructionsBudget`); build one like it for a
+product's agent prompt:
 
-A byte ceiling converts that slow ratchet into an explicit decision:
-
-- the budget may be **lowered, never raised** — record the history inline so the direction is visible
-  (the strict case of releasing.md "Limits move on purpose", where a deliberate raise is
-  allowed: a discovery surface is read every time, so its growth is never the point)
+- the budget may be **lowered, never raised** (stricter than releasing.md "Limits move on purpose":
+  a surface read every time never grows on purpose)
 - the failure message must say **CUT**, and name the moves (mark something non-core, move an
   enumeration into a generated block, delete a redundant example)
 - assert the **headroom stays tight**, or a generous ceiling enforces nothing
 
-Haltija's agent prompt was ~31KB (~7.8k tokens) when first measured, against an original ambition of
-a "pithy one-pager". One section was 52% of it, and its largest blocks were caveats that each
-carried *the rule, the reasoning, and the incident that caused it*. Only the rule earns space on a
-surface read every time; the incident already lives in the changelog and the code comments.
+Only the rule earns space on a surface read every time; its reasoning and incident live in the
+changelog and code comments. Haltija's agent prompt was ~31KB against an ambition of a "pithy
+one-pager", and its largest blocks were caveats carrying all three.
 
 ### 5. When the fact is OUTSIDE your build, stamp it "as of DATE" instead of promising to maintain it
 
