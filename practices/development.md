@@ -232,7 +232,10 @@ ecosystem-wide sweep):
   mutable state — concurrent `git stash` from two agents destroys work — so: one worktree
   per parallel workflow, and forbid mutations broader than the agent's own unit of work
   (git narrowed to atomic commits of its own files). Same class as the `pkill -f` hazard
-  above.
+  above. This holds between separate agents too (Claude Code and Antigravity on one repo): one
+  writer per checkout. The second works in a worktree on its own branch and hands back the
+  branch and a card comment. A decision that binds the other goes on the card, not in one
+  agent's chat: tosijs-native ported a sweep for nothing because the choice of branch wasn't.
 - **Stage validation cheapest-first** — compile, then smoke, then the full suite — so fleet
   errors surface at the cheap gate, not the expensive one.
 
