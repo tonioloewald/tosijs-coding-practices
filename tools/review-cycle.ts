@@ -11,7 +11,7 @@
  *
  * It refuses when the latest review BLOCKED on a verified blocker that sits in the lines the
  * previous BLOCK's remediation changed: a fix led to a blocker. Patching again is how
- * longtime-listener ran five rounds in 3h22m and tjs-lang 0.14.0 ~90 reports. The next review
+ * one app ran five rounds in 3h22m and tjs-lang 0.14.0 ~90 reports. The next review
  * runs once `<that report>.class.md` is committed, naming the class and a test that enumerates
  * it, or when the owner overrides. The printed STOP line this replaces was an instruction to a
  * model, and it fired on GO reports too.
