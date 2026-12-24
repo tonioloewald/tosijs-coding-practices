@@ -89,3 +89,5 @@ row, verify against the project and fix it; update the row's "As of" date whenev
 - Not applicable: Actions run on Node 24 — no workflows in this repo.
 - Not applicable: Publishing through the shared workflow — nothing here is published to npm.
 - Not applicable: Test checklists — no doc site or dev server.
+- Not applicable: A pre-commit hook runs the fast gates — no package.json to install it through.
+  A commit that changes `tools/` or `templates/` runs `bun test tools` first.

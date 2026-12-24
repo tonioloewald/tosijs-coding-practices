@@ -35,13 +35,14 @@ bun test src/foo.test.ts    # one file
 bun test src/               # unit tier only (when integration lives elsewhere)
 ```
 
-- **Judge a run by its exit code or its `N fail` line — never by its last line.** `bun test`'s
-  last line is `Ran N tests across M files`, printed identically whether 0 or 20 failed, so
-  `bun test | tail -1` reads a red suite as green. Use `bun test && …`, or
-  `bun test 2>&1 | grep -E '^ *[0-9]+ (pass|fail)'` when you want the summary. In tosijs-3d
-  0.8.3 a schema drift gate caught two new attributes and two commits landed red because the
-  check was `tail -1`; nobody saw it until the release build. — seen in: tosijs-3d
-  (`v0.8.2..3d35a29c`)
+- **Judge a run by its exit code or its `N fail` line — never by its last line or a truncated
+  tail.** `bun test`'s last line, `Ran N tests across M files`, reads the same whether 0 or 20
+  failed, and a pipeline's `$?` is its last command's, so `bun test | tail -1` reads red as green.
+  Use `bun test && …`, `bun test 2>&1 | grep -E '^ *[0-9]+ (pass|fail)'`, or capture once and
+  grep: `bun test 2>&1 | tee /tmp/test-results.txt`. [`templates/pre-commit`](../templates/pre-commit)
+  runs the fast gates before every commit, whoever commits. — seen in: tosijs-3d
+  (`v0.8.2..3d35a29c`, two red commits), haltija (three merges on a red gate), tosijs (eslint
+  red), tjs-lang
 - **Never scope the unit lane with a `*.test.ts` glob** (`bun test src/*.test.ts`). A glob matches
   only the top-level files and silently skips every test in a subdirectory — no error, exit 0, a
   green run that never ran. A bare directory (`bun test src/`) or bare `bun test` **recurses**; use
@@ -148,15 +149,6 @@ bun test src/               # unit tier only (when integration lives elsewhere)
   undefined call and watching both engines go red; acting on the finding would
   have meant building a second lane duplicating the first. The finding came
   from reading a source comment rather than running the thing. — seen in: tosijs
-
-- **Never judge a run by a truncated tail.** `| tail -n` shows the summary and hides the failure
-  lines above it; a pipeline's `$?` is the LAST command's, so `cmd | head` reports head's exit code.
-  Assert on the failure/error count, or read the whole output. Three haltija commits merged on a red
-  Playwright gate this way. Recurred in tosijs: gates and the commit were run as
-  one command, the test tail read as green, and a commit landed with eslint red.
-  — seen in: haltija, tosijs
-- Capture noisy runs once, query many times: `bun test 2>&1 | tee /tmp/test-results.txt`
-  then grep for failures. — seen in: tjs-lang
 
 ## DOM testing with Happy DOM
 
