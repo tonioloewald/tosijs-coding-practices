@@ -375,7 +375,7 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   and the remediation doesn't fix them. Cards go only to blockers, deferred majors, security
   findings and asks for other projects. Filing every minor left 257 of 309 review-filed cards
   open, hiding a real ask for five days, and both of one re-review's blockers came from fixing
-  the previous round's minors inside the remediation. — seen in: longtime-listener, tjs-lang,
+  the previous round's minors inside the remediation. — seen in: a closed-source app, tjs-lang,
   dramatis3d
 - **The owner reads the exceptions** (owner). A report with no blocker, no deferred major
   and no gate left undone needs no reading from the owner: go on to the release flow. Put a blocker, a deferred major or an undone gate in the first
@@ -2153,7 +2153,7 @@ no longer reads first: without them it found both target classes in 4 replays of
 tokens less a run (board #5843, A1, on trial; restore them if an idiom-class defect gets past a
 lean review). This
 is the inverse of the prior-art rule below: here, "this is React-shaped" is the finding.
-— seen in: longtime-listener (Settings › Cloud, 2026-12), the owner ("build once, update in place unless genuinely restructuring"; suspected code bloat)
+— seen in: a closed-source app (a settings panel), the owner ("build once, update in place unless genuinely restructuring"; suspected code bloat)
 
 ## Review posture
 

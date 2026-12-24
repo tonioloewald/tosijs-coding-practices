@@ -32,7 +32,7 @@ mutate exactly the bound nodes that changed, and nothing else.
   grows: every new field adds a line to it and a listener that calls it. "Write only if
   changed" guards on top of it are dirty-checking the observer already does; they hide the
   flicker and keep the cause. Bind each node to its own state instead. — seen in:
-  longtime-listener (Settings › Cloud, six full redraws in three seconds)
+  a closed-source app (a settings panel, six full redraws in three seconds)
 - **`render()` is often unnecessary — or only does surgical work.** Because bindings keep the
   UI in sync automatically, most components never need a `render()` at all. When one exists,
   it should do *structural* touch-ups on attribute/value changes (toggle `hidden`, set
