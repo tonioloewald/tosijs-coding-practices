@@ -2,6 +2,13 @@
 
 Executable versions of the practices in this repo.
 
+## `practices-budget.ts` — the corpus can only shrink
+
+`bun tools/practices-budget.ts` reports practices/ against `practices-budget.json` and exits 1
+when over: the total, and any file past `fileCap` against its own budget. `--lower` moves every
+budget down to wherever the corpus now is under it. The weekly sweep runs `--lower` and commits
+the result, so a budget only goes down. It never blocks a commit.
+
 ## `svg-to-lottie/` — animate an icon or logo as a Lottie
 
 A folder skill: SKILL.md beside its Python scripts, references and the tosijs owl's assets,

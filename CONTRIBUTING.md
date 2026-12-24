@@ -53,8 +53,11 @@ entries ever retired — and found that the owner's own assertions entered as la
   minors became expensive → everything ships as patches → version numbers stop meaning what
   the narrative rule promised). When adding a rule, ask what it multiplies against.
 - **The corpus must be able to shrink.** A knowledge base that only grows taxes every reader
-  and eventually gets skimmed instead of followed — the same failure as a noisy gate. Audits
-  should retire or merge at least as much as they confirm, or say explicitly why not.
+  and eventually gets skimmed instead of followed — the same failure as a noisy gate. So
+  practices/ has a line budget that only goes down (`tools/practices-budget.ts`; the weekly
+  sweep reports and lowers it): an entry that adds lines retires or merges as many, or raises
+  the budget in `tools/practices-budget.json` with a `why`. A file past 1,000 lines can't grow
+  at all.
   Retirement is an edit like any other: append-only *history* is the safety net that makes
   deletion of *current* text safe. **Triage order for retirement (owner): redundancy first,
   then lack of brevity, then vagueness, then lack of demonstrated benefit, then low

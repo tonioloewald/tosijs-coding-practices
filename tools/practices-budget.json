@@ -1,0 +1,10 @@
+{
+  "total": 10305,
+  "fileCap": 1000,
+  "files": {
+    "review.md": 2195,
+    "releasing.md": 1476,
+    "testing.md": 1430
+  },
+  "why": "Started at the corpus's size when the recalibration packet measured it (10,718 lines); the first --lower brings it to today's."
+}

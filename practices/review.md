@@ -623,9 +623,9 @@ standard:
 4. **The series must converge** (owner): continuous improvement must not become a test of
    whether an infinite series converges. Concretely: process changes originate in **one
    place** — the periodic AAR review — in **batches**, at most quarterly, never continuously
-   mid-cycle; each batch **names what it retires** (net process weight must not grow
-   monotonically — this corpus measured 20:1 add:retire before the quota existed); and each
-   change must be **checkable against the next few AARs** — if its benefit never shows up
+   mid-cycle; each batch **names what it retires**, because practices/ has a line budget that
+   only goes down (`tools/practices-budget.ts`; the weekly sweep reports and lowers it); and
+   each change must be **checkable against the next few AARs** — if its benefit never shows up
    there, revert it. An improvement that only adds obligations is the divergent term.
    Each batch also **opens by judging the previous batch against consumer feedback** (the
    lens-8 dispositions and AAR lines from the other repos — see the Tier 3 AAR bullet) and
