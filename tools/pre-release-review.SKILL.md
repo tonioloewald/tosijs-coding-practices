@@ -51,12 +51,10 @@ independently (`releasing.md`).
   re-review may block only on a functional defect in the remediation**; a missing test,
   a docs line or anything carried from before is a follow-up in the report, not a block. Its
   report is the delta, a screen at most. (Why:
-  `reviews/2026-09-06-review-cost-measurement.md`; service-compris 0.4.0's re-review
-  blocked the tag while stating neither blocker was a functional defect.)
-- **If your blocker fix led to another blocker: STOP.** Don't patch again. Work out the
-  general, underlying problem, and plan a proper fix. If that's tractable, do it. If not,
-  it's a separate task: file it, with the plan, and ship only what is sound now.
-  (practices/review.md "The fix-led-to-a-blocker stop".)
+  `reviews/2026-09-06-review-cost-measurement.md`.)
+- **If a blocker fix led to another blocker, the next review is refused** until you commit
+  the class file step 4 names (practices/review.md "The fix-led-to-a-blocker stop"). Only
+  the owner can override.
 - Whenever the user asks to "review before release", "do the release review", "pre-release
   check", etc.
 
@@ -115,12 +113,24 @@ install** before treating it as a code defect — a stale `node_modules` has fak
    are declared, tell the user: the project should list its sandbox, auth and other boundary
    entry points in `package.json` (try them first with `--entries a.ts,b.ts`).
 
+   **Then check the review cycle:**
+   ```bash
+   bun {{skill-dir}}/review-cycle.ts --base <baseRef>
+   ```
+   Pass its whole output as `cycle` below, whatever it says. It prints this cycle's findings
+   per round. `VERDICT: REFUSED` means the last review blocked inside the previous fix: the
+   workflow will return without running a lens. Find the class, commit the class file the
+   output names (`Class:` and `Test:`, a committed test that enumerates the class by parsing
+   the source), and run it again. If the class can't be stated now, file it with the plan
+   and ship only what is sound. Add `--override "<their words, card #n>"` only when the owner
+   has said so; the report then says it in its first line.
+
 5. **Run the harness** — invoke the **Workflow** tool with the bundled script:
    ```
    Workflow({
      scriptPath: "{{skill-dir}}/pre-release-review.workflow.js",
      args: { baseRef: "<tag>", bump: "<patch|minor|major>", depth: "full",
-             securitySurface: "<the output above>" }
+             securitySurface: "<security-surface output>", cycle: "<review-cycle output>" }
    })
    ```
    The report ends with a **Security record** (scope and how it was derived, the hostile
@@ -183,7 +193,8 @@ install** before treating it as a code defect — a stale `node_modules` has fak
 ## Acting on the result
 
 - **File the report FIRST, before acting on any finding**: copy `reportMarkdown` to
-  **`reviews/<version>-<slug>.md` at the repo ROOT** and commit it. A report at a
+  **`reviews/<version>-<slug>.md` at the repo ROOT** and commit it, whole: its last line is
+  the record the next run's `review-cycle.ts` reads. A report at a
   session-scratch path is one cleanup away from gone, and it is the only artifact recording
   what was found and *not* fixed.
 
@@ -201,6 +212,7 @@ install** before treating it as a code defect — a stale `node_modules` has fak
   `docPaths`/the site's output dir (the web).
 - **BLOCK** → do not cut the release. Walk the blockers; fix them (or get the user to), then
   re-run.
+- **REFUSED** → no lens ran; nothing to file. Step 4 says what clears it.
 - **GO_WITH_FOLLOWUPS** → **fix every verified major before the tag** (no re-review: clear
   each by a named check plus Tier 0), or state by name why one is deferred (needs a device,
   an upstream change, a design decision). Verify or fix an unverified major. Then file each deferred major, unfixed security

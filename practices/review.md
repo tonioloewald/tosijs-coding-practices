@@ -484,8 +484,10 @@ quarterly pass does the thinking.
 turned when applied). If your blocker fix leads to another blocker: **stop.** Think about
 the general, underlying problem. Plan a proper, robust fix. If it's tractable, do it. If
 not, it's a separate issue: file it with the plan, and don't keep patching. The trigger
-is a fact (a re-review found a blocker in your remediation), so this needs no judgement to
-start. **And it's faster, not slower:** in tjs-lang the planned fix landed sooner than the
+is a fact, so code checks it: `tools/review-cycle.ts` refuses the next review when the last
+one blocked on a verified blocker in lines the previous fix changed, until a committed
+`<report>.class.md` names the class (`Class:`) and a test that enumerates it (`Test:`). Only
+the owner can override, and the report then says so first. **And it's faster, not slower:** in tjs-lang the planned fix landed sooner than the
 four quick patches before it, which had all failed. Stopping feels like a delay and isn't. **Why it's cheaper** (owner): good code funnels
 a class of problem through a shared guard, so the general fix is one edit at the funnel,
 while instance fixes are one edit per address, each with its own review round. If
@@ -588,11 +590,9 @@ adoption of a new publish pipeline, and no lens looked at it. — seen in: tjs-l
 in tjs-lang 0.14.0 re-review 15 a brief said "one commit" while two were in range, and the
 security-critical one went unreviewed. — seen in: tjs-lang 0.14.0 (re-review 15)
 
-**The blocker→fix→blocker cycle illustrates the split.** The trigger is deterministic — a
-re-review finds a blocker *in the remediation of a prior blocker*, or the same lens blocks
-twice in one release cycle (both observable in `reviews/`). The **in-review action is one
-line**: note the cycle in the report and the AAR. The **why-questions are asked at the
-periodic AAR review**, where patterns across cycles are visible:
+**The blocker→fix→blocker cycle illustrates the split.** Code catches the cycle (the refusal
+above); the **why-questions are asked at the periodic AAR review**, where patterns across
+cycles are visible:
 
 1. **Why didn't the review frame the problem better the first time?** The known failure mode
    is reporting an *instance* when the finding was a *class*: "when N findings share one
@@ -648,7 +648,7 @@ sanitized fragment is adopted — `<tosi-md>` upgraded and rendered its escaped 
 on the project's own doc page. The security lens re-runs the render path against the hostile
 fixture *with the real pages' elements registered*; a fixture that registers nothing proves
 nothing. Seen in: tosijs-virta 0.5.0 (B1 in the review, B1 again in the re-review: the
-remediation of a security blocker was blocked by the same lens — the cycle flag).
+remediation of a security blocker was blocked by the same lens: a fix that led to a blocker).
 
 **Any lookup keyed by untrusted text is own-property only.** A string from a body, a URL,
 or the wire that indexes a plain object reaches `constructor`, `__proto__`, `hasOwnProperty`
@@ -844,7 +844,7 @@ found, and the claim covers everything. If the class can't be found mechanically
 is too big: narrow it to the members listed. — seen in: tjs-lang (0.14.0, `guest-key-writes`)
 
 **The signature is measurable mid-flight: plot findings per round, and read the curve, not the
-count.** Class-fixing decays — each sweep removes a population, so later rounds find less.
+count** (`tools/review-cycle.ts` prints it before every review). Class-fixing decays — each sweep removes a population, so later rounds find less.
 Instance-fixing stays flat, because every round samples the same undrained pool. Flat yield by
 round three means stop fixing and go find the class; you are three rounds into a series that
 will not converge on its own. Measured on snowfox-app's Copilot loop (PR #1396): 41 findings
@@ -2011,7 +2011,7 @@ and testing that as a property, over ordering checks by hand.
 
   **Never reuse a version number an earlier cycle used in the filename.** A version can be
   reviewed, then deflated and shipped as another number, and the number reused later: the
-  cycle flag reads `reviews/` by version and mixes the two records. Add a slug that names
+  a reader going by version mixes the two records. Add a slug that names
   the work (`1.11.0-agent-strip-pre-release.md`). — seen in: tosijs (v1.10.15..3bcc4ed5:
   fourteen `reviews/1.11.0-*.md` from the cycle that shipped as 1.10.2, then a real 1.11.0)
 
@@ -2053,51 +2053,17 @@ and testing that as a property, over ordering checks by hand.
   either with suspicion: it usually means nobody looked.
 - Record anything durable back into the practice docs so the next release starts ahead.
 
-**A BLOCK is not a followup — it restarts the clock.** When remediation of a BLOCK is itself
-release-sized (new modules, changed public behaviour, a diff comparable to or larger than the one
-reviewed), the remediation gets its own full pass. The anti-treadmill rule below governs
-GO-with-followups, not BLOCK. The test is the size and shape of the fix diff, not the number of
-laps. Real case: a BLOCK whose remediation ran to eight commits, ~2000 insertions, five new source
-modules, ~60 new tests, and behaviour changes in three endpoints. — seen in: haltija
-
-**…and here is the exit, because "restarts the clock" on its own has none.** Stated without a
-termination condition the rule is a treadmill with worse economics than the one below it: each
-release-sized remediation earns another full pass, which finds more, which earns another. What
-actually happens is that the rule gets skipped — and the skipping is not uniform. **The scrutiny
-inverts.** Wave-one code accumulates passes while the newest code, written specifically to satisfy
-the reviewer, ships with none. That is exactly backwards: the least-examined code in the release is
-the code with the least time in it.
-
-So the exit condition is **not another pass — it is a release candidate.** When remediation is
-release-sized and a further full review would only restart the clock, tag an `-rc`, put it in front
-of real use, and treat that use as the next reviewer. An RC is an honest stopping state in a way a
-skipped review is not: it says "this has not been fully reviewed, and here is how we are finding
-out" rather than pretending the pass happened. Cut the final only after the RC has been exercised.
-
-Two guards that make it honest rather than a loophole:
-
-- **The last wave gets a targeted pass before the RC** — the lenses that cover what it touched, over
-  its diff only. Not the full nine; enough that the newest code is not the least-read code.
-- **Say in the RC's notes what has NOT been reviewed**, by name. "Release candidate" with no
-  statement of which parts are unproven is just a version suffix.
-
-— seen in: haltija 1.12.0, where the largest user-visible change (a rewritten schematic renderer,
-~6 commits) landed entirely after the last review, and its one real regression — hidden `display:
-none` text leaking into the affordance map — was caught by CI, not by any review pass. The RC went
-out saying so.
-
-**One review per release; re-review only the delta.** The review runs _once_, against
-`vLAST..HEAD`. Fixing its findings produces new diff — and re-running the whole review over that
-diff is a treadmill with no fixed point: each fix draws fresh nits, which you fix, which is fresh
-diff. Making each pass cheaper just spins the treadmill faster. So: a fix's own correctness is
-checked **inline** (you wrote it, you read it), and any _new_ nit it surfaces is the **next**
-release's input — filed to `TODO.md`, not fed back into this gate. Re-run a lens only when a
-**blocker** fix materially reshaped the subsystem that lens covers, and then only over that fix's
-diff. **`GO-with-followups` is a stopping state, not a lap counter:** taking it — file the
-non-blockers, tag — _is_ the discipline. Re-reviewing instead of shipping is the anti-pattern this
-rule exists to kill, and it is the specific reason a slow review gets abandoned: a gate that never
-declares itself done gets skipped entirely, which is strictly worse than a gate that ships with
-followups. — seen in: tosijs-product (0.6.x)
+**A release-sized remediation gets a targeted pass, and its exit is a release candidate, not
+another full review.** The default clearance stands (a named check plus Tier 0, above). When a
+BLOCK's remediation is itself release-sized (new modules, changed public behaviour, a diff
+comparable to the one reviewed), run the lenses that cover what it touched over its diff only.
+Then, rather than another full pass, tag an `-rc`, name in its notes what has not been reviewed,
+and treat real use as the next reviewer. A full pass per round of fixes is a treadmill: each
+finds more, so the rule gets skipped, and the scrutiny inverts, because the newest code, written
+to satisfy the reviewer, ships with no pass at all. `GO-with-followups` is a stopping state, not
+a lap counter. — seen in: haltija (a remediation of eight commits and five new modules; in
+1.12.0 a rewritten renderer landed after the last review, CI caught its regression, and the RC
+said so), tosijs-product (0.6.x)
 
 — seen in: tosijs, tosijs-ui, tjs-lang (release discipline); tooling: `/code-review`, `/code-review ultra`
 

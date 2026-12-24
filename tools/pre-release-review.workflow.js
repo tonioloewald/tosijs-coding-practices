@@ -10,7 +10,7 @@ export const meta = {
 }
 
 // ---- inputs -----------------------------------------------------------------
-// args: { baseRef?, bump?: 'patch'|'minor'|'major', scope?, depth?: 'fast'|'full', repoDir?, securitySurface? }
+// args: { baseRef?, bump?: 'patch'|'minor'|'major', scope?, depth?: 'fast'|'full', repoDir?, securitySurface?, cycle? }
 // securitySurface: the text `tools/security-surface.ts --base <baseRef>` printed (Tier 0); the
 // security lens may fast-exit only when it says none.
 // args may arrive as a JSON string depending on the caller — parse defensively
@@ -22,6 +22,27 @@ const diffCmd =
   opts.scope ||
   `git diff ${base}...HEAD` +
     ` # if this diff is empty, the base is wrong: fall back to \`git describe --tags --abbrev=0\` (or the last version-bump commit if no tags) and diff against that — and REPORT the empty-base as a finding`
+
+// cycle: the text `tools/review-cycle.ts` printed. REFUSED means a fix led to a blocker and no
+// class file or owner override clears it, so no lens runs (practices/review.md "The
+// fix-led-to-a-blocker stop"). Code decides this, not a prompt: the printed STOP line it
+// replaces fired on GO reports too.
+const cycleText = typeof opts.cycle === 'string' ? opts.cycle.trim() : ''
+const cycleField = (name) => (cycleText.match(new RegExp(`^${name}: (.+)$`, 'm')) || [])[1]
+if (/^VERDICT: REFUSED/m.test(cycleText)) {
+  return {
+    base,
+    bump,
+    findingCount: 0,
+    blockerCount: 0,
+    recommendation: 'REFUSED',
+    summary: 'Refused before any lens ran: a fix led to a blocker. Find the class first (the text below says what clears it).',
+    reportMarkdown: `# Review refused\n\n\`\`\`\n${cycleText}\n\`\`\`\n`,
+  }
+}
+const cycleClass = cycleField('class')
+const cycleClassTest = cycleField('class-test')
+const cycleOverride = cycleField('override')
 
 // How deep to VERIFY. Verification is ~70% of this workflow's cost, and measurement across
 // six real runs of this exact gate showed the money was being spent in the wrong place:
@@ -490,7 +511,11 @@ Scope: run \`${diffCmd}\` and \`git diff --stat ${base}...HEAD\` to see everythi
     bump === 'major' ? ' This is a MAJOR release — also review the whole affected subsystems, not only the diff.' : ''
   }
 
-FIRST run \`git rev-parse --short HEAD\` and make "reviewed at <sha>" your first gate line: the tree can move during a review (practices/review.md, "Record the commit each lens reviewed").
+FIRST run \`git rev-parse --short HEAD\` and make "reviewed at <sha>" your first gate line: the tree can move during a review (practices/review.md, "Record the commit each lens reviewed").${
+    cycleClass
+      ? `\n\nTHIS REMEDIATION CLAIMS A CLASS: "${cycleClass}", enumerated by ${cycleClassTest}. A fix led to a blocker last round, so check through your lens that the class is closed, not the instance: does the test find the members by parsing the source (a new member fails it), and does a member it misses exist?`
+      : ''
+  }
 
 Review ONLY through the ${lens.title} lens:
 ${lens.checks}
@@ -628,11 +653,30 @@ Produce a triaged report:
   - lens **ecosystem** -> **filed with the OWNING project** (name the tool and the missing seam): a task on its board if enrolled, otherwise an issue on its GitHub; GitHub-filed ones mirrored in this repo's \`UPSTREAM.md\`. NEVER a direct edit to another repo — agents stay in their own repo unless the human signs off. Also list any incoming open issues this release should have addressed or should now close.
   - lens **practices** -> a change to the shared \`tosijs-coding-practices\` repo (name the doc), and/or this repo's CLAUDE.md/AGENTS.md.
 - **ecosystem and practices findings rarely BLOCK** — they compound. Do not let them drag the verdict to BLOCK unless something is actively broken; but never drop them either.
-- **CYCLE FLAG (one line, no analysis).** Check \`reviews/\`: if any blocker in THIS run sits in code that was itself the remediation of a prior blocker, or the same lens has blocked twice this cycle, add ONE line to the report, at the top: "STOP: a blocker fix led to another blocker (<lens>). Before patching again, find the underlying problem and plan a proper fix; if that is not tractable now, file it as a separate task with the plan." Do not root-cause it yourself here; the stop and the plan are the remediating agent's job (practices/review.md "The fix-led-to-a-blocker stop").
 
 reportMarkdown must be a complete, ready-to-read report: a one-line verdict, a per-lens summary, the blockers, then follow-ups as checkbox lines **grouped by destination** (this repo's board or \`TODO.md\` / the owning project's board or GitHub / shared practices / report only), then any completeness gaps.`,
   { label: 'triage', phase: 'Triage', schema: REPORT_SCHEMA, agentType: 'general-purpose' }
 )
+
+// The record tools/review-cycle.ts reads on the next run, and the findings-per-round table, are
+// written here by code: a model asked to copy them would drift.
+const record = {
+  v: 1,
+  head: cycleField('head') || null,
+  base,
+  tier,
+  recommendation: report.recommendation,
+  blockers: survived
+    .filter((f) => f.severity === 'blocker')
+    .map((f) => ({ lens: f.lens, file: f.file, line: f.line || null, verified: f.verified })),
+  majors: survived.filter((f) => f.severity === 'major').length,
+  minors: survived.filter((f) => f.severity === 'minor' || f.severity === 'nit').length,
+  ...(cycleOverride ? { override: cycleOverride } : {}),
+}
+const cycleSection = cycleText
+  ? `## Review cycle\n\n\`\`\`\n${cycleText}\n\`\`\``
+  : '## Review cycle\n\nNot checked: no `cycle` was passed, so whether a fix led to a blocker went unchecked. Run `tools/review-cycle.ts` before the next review.'
+const reportMarkdown = `${cycleOverride ? `**Re-review refusal overridden by the owner:** ${cycleOverride}\n\n` : ''}${report.reportMarkdown}\n\n${cycleSection}\n\n<!-- review-record ${JSON.stringify(record)} -->\n`
 
 return {
   base,
@@ -641,5 +685,5 @@ return {
   blockerCount,
   recommendation: report.recommendation,
   summary: report.summary,
-  reportMarkdown: report.reportMarkdown,
+  reportMarkdown,
 }
