@@ -1,4 +1,4 @@
-# Weekly security & health sweep — 2026-12-18 (UTC)
+# Weekly security & health sweep — 2026-12-25 (UTC)
 
 Reconnaissance only. Prior weeks live in git history (this file is overwritten, never appended).
 **Nothing was written to any repo except this one**: no issues, comments, pushes or PRs.
@@ -13,24 +13,25 @@ Reconnaissance only. Prior weeks live in git history (this file is overwritten, 
 **Skipped, with reason:**
 
 - `kith-email`, `static-assets`, `ariosto`: marked *(private)*, out of scope.
-- `tosijs-virta`: private repo, not scanned.
+- `tosijs-virta`: private repo, no GitHub link in its row; not scanned.
 - `tosijs-3d-ensemble`, `manta-recon`: local-only, no GitHub remote.
 - `lukko`: `private: true`, never published, so no tarball (16 tarballs for 17 repos).
 
 **Tooling:** `bun install --frozen-lockfile --ignore-scripts` + `bun audit --json` (17 trees);
 `npm ci --ignore-scripts` (2 lockfile trees) and `npm install --ignore-scripts` (4 trees with no
 lockfile) + `npm audit --json`; `npm view … version / dist-tags / deprecated / time`;
-`git ls-remote --tags`; `npm pack <pkg>@latest` + extract + grep; issues via `search/issues`
-(the per-repo issues API is refused in this session; `lukko` needed `add_repo` to clone);
-`bun tools/scoreboard.ts`. All 23 installs exited 0.
+`git ls-remote --tags`; `npm pack <pkg>@latest` + extract + grep; issue counts via `search/issues`
+(the per-repo issues API returns 403 in this session; `lukko` needed `add_repo` to clone);
+`bun tools/scoreboard.ts --check`. All 23 installs exited 0.
 
 **UNCHECKED:**
 
 - **The Electron inside haltija's notarized desktop download**: not read from the binary;
-  GitHub releases unreachable from this session (seventh week).
+  GitHub releases unreachable from this session (eighth week).
 - **Task board (virta)** unreachable, so board-side status of the findings below is unknown.
-- **Whether Nonono / Snowfox load tosijs-ui via the IIFE/CDN build** (§M1): private
-  consumers, invisible from here.
+- **Whether the tjs-lang advisories in §M1 can actually be reached** through service-compris'
+  installed procedures: judged from `functions/src/procedures/vm.ts` alone, without a running
+  deploy.
 - **Dev-vs-shipped classification of the tosijs-platform root `@grpc/grpc-js` high**: carried
   from earlier sweeps (dev-only), not re-derived.
 
@@ -38,116 +39,125 @@ lockfile) + `npm audit --json`; `npm view … version / dist-tags / deprecated /
 
 ## MAJOR findings
 
-### M1. tosijs-ui (real consumers): the IIFE still bundles tosijs 1.10.13 — third week, seven releases
+### M1. service-compris (in production): deployed Cloud Functions tree has high advisories — first reported this week
 
-- `tosijs-ui@1.20.10` `dist/iife.js` (the CDN `<script>` build) embeds tosijs **1.10.13**
-  (version string in the bundle). Cause unchanged: `devDependencies.tosijs` pinned `1.10.13`
-  in `package.json` on `main`.
-- Since tosijs 1.11.0 (12-05), tosijs-ui has published **1.20.4 → 1.20.10** (three more this
-  week: 1.20.8, 1.20.9, 1.20.10) without moving the pin; tosijs is now at **1.11.1** (12-18).
-- What a CDN consumer misses: 1.11.0's `### Security` fix (`describe()` no longer prints the
-  typed value of a password field in a light-DOM component; the named example is tosijs-ui's
-  own `<tosi-field type="password">`), plus 1.11.1's bug fixes. 1.11.1 has no Security
-  section. Same caveat as last week: tosijs scopes the agent surface as "not a security
-  layer"; if you accept that for the IIFE audience, this is bookkeeping. It stays MAJOR here
-  because it is a password-copy fix for a tosijs-ui component, absent from the one build whose
-  consumers can't upgrade tosijs themselves.
-- ESM consumers resolve tosijs as a peer (`^1.10.9`) and get 1.11.1 normally.
+Two separate problems in `tosijs-platform/functions/package.json`, which is what
+`firebase.json` deploys (`"source": "functions"`):
 
-**Recommended action:** bump the dev pin to `1.11.1`, publish a patch, and make the IIFE build
-fail when its bundled tosijs is older than tosijs `latest`. A human remembering has now missed
-seven releases in a row.
+- **`tjs-lang` is pinned exactly at `0.14.2`, and `tosijs-schema` at `1.14.0`.** tjs-lang's
+  own changelog and advisories mark 0.14.2 affected by GHSA-29ff-q2v6-qmvf (cross-agent
+  batteries-store leak, high), GHSA-fg58-f272-54w8 (VM budgets missed CPU/memory work),
+  GHSA-5rw7-g889-5jj4 (schema checks sampled long lists), 0.14.7's class (guest-chosen text
+  ran string search / `normalize` / URL parsing past fuel and timeout), and
+  GHSA-m4x5-j4c8-g8p7 (0.14.8, below). `npm audit` reports none of these: they are
+  repo-level advisories, not in the registry's advisory feed, so earlier sweeps saw a clean
+  tree there.
+  - What softens it: `src/procedures/vm.ts` runs only admin-installed procedure source on
+    `tjs-lang/vm-ast`, under a `PURE_CORE_ATOMS` allowlist that refuses the store atoms behind
+    GHSA-29ff. What doesn't: procedures do compute on outside data (App Store notifications,
+    feed items) with `split`, `regexMatch`, `jsonParse` and similar, which is the DoS class
+    0.14.7 and GHSA-fg58 fixed.
+- **`linkedom 0.18.15` (direct) → `htmlparser2 10.1.0` → `domutils 3.2.2`: 6 new high
+  advisories**, all DoS on deeply nested or wide documents (GHSA-42h4-gpjh-8xhf,
+  GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp,
+  GHSA-67qx-9g9r-35qr). `src/render/markdown.ts` parses every post body with linkedom for
+  the no-JS page. Post bodies are author-written, which limits who can trigger it. **No
+  upstream fix:** the fixes are in `domutils ≥4.1`/`htmlparser2 12`, and linkedom's latest
+  (0.18.15) still requires `htmlparser2 ^10.1.0`.
+- Audit totals for this tree: **3 high / 28 moderate** (last week 0 high / 36 moderate).
 
-### ✅ Good this week: tosijs-ui 1.20.10 shipped its security fixes properly
+**Recommended action:** move `functions/` to `tjs-lang 0.14.8` and `tosijs-schema ≥1.15.0`
+together (0.14.8's fix needs both), and commit a lockfile so the deployed tree is the audited one
+(#2). For linkedom: an npm `overrides` entry for `htmlparser2@^12`/`domutils@^4.1` if linkedom
+still passes its tests with it, otherwise cap post-body nesting depth before parsing.
 
-- 1.20.10 (12-17) closes four dev-server/tooling holes (#5396 editable sources, #5397 haltija
-  bridge same-origin on loopback, #5399 tunnel link, #5401 Caddy dry run) and one that reaches
-  apps: `isSafeCssValue` theme-data escapes (#5405). Published, tagged; `### Security` names
-  the affected range. No advisory or deprecation was filed, which the changelog says is
-  deliberate. Apps that apply theme data they didn't write should upgrade.
+### ✅ Resolved: tosijs-ui's IIFE now bundles tosijs 1.11.1 (was M1 for three weeks)
+
+- `tosijs-ui@1.21.0` `dist/iife.js` embeds tosijs **1.11.1**; `devDependencies.tosijs` is now
+  pinned at `1.11.1`. CDN consumers now get tosijs 1.11.0's password-field `describe()` fix.
+- 1.21.0 (12-24) is also a security release for apps: an `isSafeCssValue` escape through
+  quotes in an unquoted `url(…)`, **affected 1.18.0–1.20.11**, plus a dev-only Bun-macro hole
+  under `editableSources`. Published and tagged, with `### Security` naming the affected ranges;
+  no advisory or deprecation, which the changelog says is deliberate. Apps that apply themes
+  they didn't write should upgrade.
 
 ---
 
 ## Notable, non-major
 
-### N1. tjs-lang 0.14.7: security release published; deprecations now behind by two versions
+### N1. tjs-lang 0.14.8 security release: deprecations now behind by three versions, and the schema floor is too low
 
-- 0.14.7 (12-18 17:29 UTC): one class of fixes (guest-chosen text sent to engine search,
-  `normalize`, `localeCompare` or URL parsing ran past fuel and timeout). Changelog:
-  **"Affected: every version before 0.14.7."** Published and tagged. No GHSA id appears in
-  the changelog.
-- ⚠️ **`0.14.5` and `0.14.6` carry no deprecation**, and `≤0.14.4`'s strings still say
-  "Upgrade to 0.14.5 or later", which points at affected versions. Last week's gap (0.14.5)
-  is still open, and 0.14.6 has joined it. The release is hours old, so the deprecation pass
-  may simply not have run yet. Per releasing.md, a deprecation that admits a vulnerable target
-  is wrong at any audience size: deprecate 0.14.5–0.14.6 and point every older string at
-  `0.14.7`.
+- 0.14.8 (12-25 13:55 UTC): GHSA-m4x5-j4c8-g8p7, a predicate that gave no answer inside a
+  `oneOf` let a value validate. **Affected: 0.9.0–0.14.7 with any tosijs-schema ≥1.8.0, and
+  0.14.8 with tosijs-schema <1.15.0.** Published and tagged.
+- ⚠️ **The published 0.14.8 declares `tosijs-schema ^1.12.0`**, which admits the 1.12–1.14
+  versions its own changelog calls still affected. The fix relies on users running
+  `bun update tosijs-schema` themselves (importing `tjs-lang/schema` warns them). Raising the
+  dependency floor to `^1.15.0` would make the fix arrive on its own.
+- ⚠️ **`0.14.5`, `0.14.6` and `0.14.7` carry no deprecation**, and every `≤0.14.4` string
+  still says "Upgrade to 0.14.5 or later", which now points at three affected versions. This
+  is the third week running. The release is hours old, so the deprecation pass may not have
+  run yet. Per releasing.md, a deprecation that admits a vulnerable target is wrong at any
+  audience size: point every string at `0.14.8`.
 - tosijs-ui's optional peer `tjs-lang ^0.13.1 || ^0.14.0-rc.5` still admits every affected
   version.
 
-### N2. tosijs-platform / service-compris (in production): unchanged, no commits since 12-11
+### N2. tosijs-platform / service-compris: other open items
 
 - `storage.rules` `/users/{userId}/**` still `allow read: if true`;
-  [#3](https://github.com/tonioloewald/tosijs-platform/issues/3) open **117 days**. The rule
-  is unchanged since `dc1aee0` (10-17). Its comment says the production bucket has no `users/`
-  folder and nothing can write there. If that's true, nothing is exposed today, and the right
-  move is to delete the rule and close #3 rather than leave a world-readable path with no
-  writer.
+  [#3](https://github.com/tonioloewald/tosijs-platform/issues/3) open **124 days**, no
+  comments. The rule's comment says the production bucket has no `users/` folder and no client
+  writes there. If so, nothing is exposed today, and deleting the rule closes #3.
 - #44 (12-06: a bearer that fails verification is served as anonymous, 404 not 401) still
   open. It fails closed.
-- `functions/` still has no tracked lockfile; a fresh resolve gives **36 moderate**, 0 high
-  (unchanged). `firebase-admin ^12.7.0` (#2). Root tree: 1 high `@grpc/grpc-js`
-  GHSA-m9gg-hp2v-232j, 1 low (unchanged).
-- Tracked `functions/.env.*` files hold config names only (`HOST_*`, `PLATFORM_CONFIGS_FROM_REGISTRY`,
-  `SITE_HOST`, `EMAIL_SENDER`); nothing secret-shaped.
+- `functions/` still has no tracked lockfile; `firebase-admin ^12.7.0` (#2). Root tree:
+  1 high `@grpc/grpc-js` GHSA-m9gg-hp2v-232j, 1 low (unchanged; root `tjs-lang` locks 0.14.3,
+  dev-only).
+- Tracked `functions/.env.*` files hold config names only; nothing secret-shaped.
 
-### N3. lukko: 3 critical / 22 high, sixteenth consecutive week
+### N3. lukko: 3 critical / 22 high, seventeenth consecutive week
 
-- Unchanged from last week. All advisories come via `tjs-lang ^0.3.0` (protobufjs, undici,
-  websocket-driver, @grpc/grpc-js). HEAD `94d25be` (2026-03-04), `private: true`. Fix:
-  `bun add tjs-lang@^0.14.7` (#2).
+- Unchanged. All advisories come via `tjs-lang ^0.3.0` (protobufjs, undici, websocket-driver,
+  @grpc/grpc-js). HEAD `94d25be` (2026-03-04), `private: true`. Fix:
+  `bun add tjs-lang@^0.14.8` (#2).
 
 ### N4. Publish integrity
 
 | Repo | package.json | remote tag | npm | State |
 | --- | --- | --- | --- | --- |
 | `tosijs` | 1.11.1 | v1.11.1 | 1.11.1 | ✅ |
-| `tosijs-ui` | 1.20.10 | v1.20.10 | 1.20.10 | ✅ (bundle: §M1) |
-| `tjs-lang` | 0.14.7 | v0.14.7 | 0.14.7 | ✅ (deprecations: §N1) |
-| `tosijs-3d` / `tosijs-encrypt` / `tosijs-platform` (`service-compris`) | 0.14.2 / 2.1.0 / 0.8.2 | match | match | ✅ |
-| `tosijs-schema` / `tosijs-floorplan` / `react-tosijs` / `ngx-tosijs` | 1.14.0 / 0.7.0 / 1.2.1 / 0.9.1 | match | match | ✅ |
-| `tosijs-product` / `tosijs-styled-editor` / `tosijs-kilpi` / `haltija` | 0.8.0 / 0.7.0 / 1.0.1 / 1.13.2 | match | match | ✅ |
-| `tosijs-timezone-picker` | 0.6.0 | **none** | 0.6.0 | ⚠️ zero tags on remote (bookkeeping) |
+| `tosijs-ui` | 1.21.0 | v1.21.0 | 1.21.0 | ✅ |
+| `tosijs-schema` | 1.16.2 | v1.16.2 | 1.16.2 | ✅ |
+| `tjs-lang` | 0.14.8 | v0.14.8 | 0.14.8 | ✅ (deprecations: §N1) |
+| `haltija` | 1.13.3 | v1.13.3 | 1.13.3 | ✅ |
+| `tosijs-encrypt` / `service-compris` / `tosijs-floorplan` / `react-tosijs` / `ngx-tosijs` | 2.1.0 / 0.8.2 / 0.7.0 / 1.2.1 / 0.9.1 | match | match | ✅ |
+| `tosijs-product` / `tosijs-styled-editor` / `tosijs-kilpi` | 0.8.0 / 0.7.0 / 1.0.1 | match | match | ✅ |
+| `tosijs-3d` | **0.15.0** | v0.14.2 | 0.14.2 | ⚠️ bumped on `main` 12-25 12:47 UTC, untagged and unpublished. Probably a release in progress (bookkeeping) |
+| `tosijs-timezone-picker` | 0.6.0 | **none** | 0.6.0 | ⚠️ zero tags on the remote (bookkeeping) |
 | `wobbly` (`wobbly-js`) | 0.6.0 | v0.6.0 | **0.1.0** | ⚠️ 0.2.0–0.6.0 tagged, never published (bookkeeping) |
 
-- Reverse direction: every version published since 12-10 (tosijs 1.11.1, tosijs-ui
-  1.20.8/1.20.9/1.20.10, tjs-lang 0.14.7, tosijs-3d 0.14.2) has its tag on the remote.
+- Reverse direction: every version published since 12-17 (tosijs-ui 1.20.11, 1.21.0;
+  tosijs-schema 1.15.0, 1.16.0, 1.16.1, 1.16.2; tjs-lang 0.14.8; haltija 1.13.3) has its tag
+  on the remote.
 - Stale dist-tags, unchanged: `tosijs` `beta` 1.7.0-beta.2 / `rc` 1.8.0-rc.3; `haltija` `rc`
   1.12.0-rc.5 / `beta` 1.13.0-beta.5; `service-compris` `beta` 0.2.0-beta.2; `tosijs-ui` `beta`
   1.17.0-beta.5; `tjs-lang` `rc` 0.14.0-rc.10.
-- Measured-zero packages bundling old tosijs: `tosijs-product@0.8.0` and
-  `tosijs-styled-editor@0.7.0` `dist/` still inline tosijs **1.10.1**.
 
-### N5. Dependency advisories — all in dev/test trees
+### N5. Dependency advisories: all in dev/test trees, apart from §M1
 
-- **New this week:** `semver` GHSA-rfgr-cjwv-66j6 (moderate, ReDoS in range parsing) appears in
-  tosijs, tosijs-ui, tjs-lang, tosijs-product and `tjs-lang/functions`. It always comes
-  transitively through `@typescript-eslint` or `firebase-admin` dev tooling, never a shipped
-  dependency. This one advisory is what moved **tosijs-ui** off audit-0. Also new:
-  `happy-dom` GHSA-5fpq-26gf-qwcr (moderate, test-only) in kilpi, ngx-tosijs,
-  tosijs-timezone-picker, react-tosijs.
-- Unchanged: `cross-spawn` GHSA-ghv9-86vm-4v8m (critical) + 2 high in haltija (dev MCP SDK),
-  tosijs-product, react-tosijs. `ws` GHSA-37g9-w4hg-h9qr + happy-dom GHSA-834v-8h66-3h79 /
-  GHSA-c8p4-j97h-3vg8 (high, test-only) in kilpi, ngx-tosijs, tosijs-timezone-picker,
-  react-tosijs (ws also in tosijs-product). `react-tosijs`: 1 critical / 18 high / 7 moderate
-  (eslint-8 tree, #4). `tosijs-schema`: `zod` GHSA-mrhx-c7xc-m3w5 (high, bench-only).
-  `ngx-tosijs`: 3 Angular moderates. `tjs-lang` root: fast-xml-parser, glob, minimatch
-  (moderate/low). `tjs-lang/functions`: protobufjs (moderate). tosijs: `minimatch`
-  GHSA-3924-r96c-gp9w (low, dev).
-- **Audit 0:** tosijs-3d, tosijs-editor, tosijs-encrypt, tosijs-floorplan, wobbly,
-  `haltija/apps/{desktop,mcp}`, `tjs-lang/editors/vscode`, `tosijs-platform/create-script`.
-- One lockfile refresh per repo clears most of this (`semver` 7.8.6+, `ws` 8.23.x,
-  `cross-spawn` 7.1.1+).
+- **Improved this week:** `haltija` is at audit 0 (the `cross-spawn` critical is gone), and so
+  is `tosijs-schema` (the bench-only `zod` high is gone). `tjs-lang/functions` is down to 2
+  moderate (protobufjs GHSA-vr58-973w-rrxh / GHSA-85hq-9rm8-3w8q, semver).
+- Unchanged: `semver` GHSA-rfgr-cjwv-66j6 (moderate, dev tooling) in tosijs, tosijs-ui,
+  tjs-lang and tosijs-product. tosijs-ui's only advisory is this one. `cross-spawn`
+  GHSA-ghv9-86vm-4v8m (critical) in tosijs-product and react-tosijs. `ws` + `happy-dom` highs
+  (test-only) in kilpi, ngx-tosijs, tosijs-timezone-picker and react-tosijs (`ws` also in
+  tosijs-product). `react-tosijs`: 1 critical / 18 high / 6 moderate (eslint-8 tree, #4).
+  `ngx-tosijs`: 3 Angular moderates. `tjs-lang` root: fast-xml-parser, glob, minimatch,
+  semver (moderate/low). tosijs: `minimatch` GHSA-3924-r96c-gp9w (low, dev).
+- **Audit 0:** haltija, tosijs-schema, tosijs-3d, tosijs-editor, tosijs-encrypt,
+  tosijs-floorplan, wobbly, `haltija/apps/{desktop,mcp}`, `tjs-lang/editors/vscode`,
+  `tosijs-platform/create-script`.
 
 ### N6. Secrets: clean
 
@@ -155,32 +165,52 @@ seven releases in a row.
   `github_pat_`, `AKIA`, `xox*`, `pk.eyJ` / `sk.eyJ`, `-----BEGIN … PRIVATE KEY`, and the base64
   forms `cGsuZXlK` / `c2suZXlK`.
 - **No `sk.` Mapbox secret, cloud key, PAT or Slack token anywhere.** Every full-length Mapbox
-  `pk.` token, plain or base64-decoded, hashes to the one accepted tosijs-ui demo token. The
-  only other `pk.` match is the known 26-char truncated mention in a tosijs-product review.
+  `pk.` token, plain or base64-decoded (95 occurrences), hashes to the one accepted tosijs-ui demo
+  token. That includes tosijs-product's `<tosi-scroll-map>` doc demo and README, which are demo
+  markup, not runtime code. The only other `pk.` match is the known 26-char truncated mention in
+  a tosijs-product review.
 - Known false positives: `sk-` in sourcemap anchors, tjs-lang prose and a tosijs review label;
   `-----BEGIN` as prose in a tosijs-3d review; the Firebase web `apiKey` in
   `tjs-lang/demo/src/` (public-class, demo-only). `tosijs/.env.example` holds placeholders.
 - No tarball ships `reviews/`, `journal/`, `proposals/`, `.env*`, `.npmrc` or key files.
 
-### N7. Issues: 162 open across the 17 repos (161 last week)
+### N7. Issues: 158 open across the 17 repos (162 last week)
 
-- tosijs-ui 72 (+1), tosijs-platform 30, tosijs-3d 15, tosijs 15, haltija 9, tjs-lang 7,
-  react-tosijs 3; 2 each for tosijs-schema, ngx-tosijs, tosijs-timezone-picker, kilpi, lukko;
-  wobbly 1; tosijs-floorplan, tosijs-encrypt, tosijs-product, tosijs-editor 0.
-- **Opened in the last 14 days:** tosijs-ui #278 (12-13, dev-server caching); tosijs-platform
-  #44 (§N2); ngx-tosijs #2 and tosijs-timezone-picker #3 (relicense). Nothing closed on the
-  main repos since 12-11.
-- **Non-owner:** still only tosijs-schema #13 (`trackoor`, 11-16, no replies). The
-  measured-zero calibration stands.
-- Security-relevant, still open: tosijs [#55](https://github.com/tonioloewald/tosijs/issues/55)
-  (props-bag → innerHTML, 46 days) and [#43](https://github.com/tonioloewald/tosijs/issues/43)
-  (unknown prop assigned as property, 97 days), both on a package with real consumers;
-  kilpi #2 (custom elements pass the denylist, 87 days, load-bearing for `<tosi-md sanitize>`);
-  tosijs-platform #3; lukko #2.
+- tosijs-ui 69 (−3), tosijs-platform 30, tosijs-3d 15, tosijs 15, haltija 9, tjs-lang 7,
+  react-tosijs 3; 2 each for ngx-tosijs, tosijs-timezone-picker, kilpi, lukko; tosijs-schema 1
+  (−1), wobbly 1; tosijs-floorplan, tosijs-encrypt, tosijs-product, tosijs-editor 0.
+- **Opened in the last 14 days:** only tosijs-ui #278 (12-13, dev-server caching). **Closed
+  since 12-18:** tosijs-ui #207, #250, #260; tosijs-schema #13.
+- **Non-owner activity:** tosijs-schema #13 (`trackoor`, the only non-owner issue) was closed
+  12-23. The ecosystem's only open non-owner item is tosijs-ui **PR #277** (`laotoutou`,
+  12-12, "inline editing and optional pop-out in embedded examples"), which last week's sweep
+  missed. It is a human signal on a package already graded as having consumers, so the
+  calibration doesn't change.
+- Security-relevant, still open with no comments: tosijs
+  [#55](https://github.com/tonioloewald/tosijs/issues/55) (props-bag → innerHTML, 53 days) and
+  [#43](https://github.com/tonioloewald/tosijs/issues/43) (unknown prop assigned as property,
+  104 days), both on a package with real consumers; kilpi #2 (custom elements pass the
+  denylist, 94 days, load-bearing for `<tosi-md sanitize>`); tosijs-platform #3, #44; lukko #2.
 
-### N8. Scoreboard refreshed with this report
+### N8. Scoreboard: 4 fact cells stale. Not edited, because this run may only commit the report
 
-`bun tools/scoreboard.ts` rewrote 3 fact cells (tosijs 1.11.1, tosijs-ui 1.20.10, tjs-lang
-0.14.7) and advanced "As of" on the rows it verified. Hand edit: the tjs-lang Activity cell now
-leads with 0.14.7 and the deprecation gap. Task board, `kith-email` and `tosijs-virta` were
-unreachable and left alone.
+`bun tools/scoreboard.ts --check`: tosijs-ui 1.20.11→**1.21.0**, tosijs-schema
+1.16.0→**1.16.2**, tjs-lang 0.14.7→**0.14.8**, tosijs-3d → ⚠️ `package.json` 0.15.0 vs npm/tag
+0.14.2. Run `bun tools/scoreboard.ts` to write them. The tjs-lang Activity cell should then lead
+with 0.14.8 and the §N1 gaps. Task board, `kith-email` and `tosijs-virta` were unreachable.
+
+---
+
+## Practices budget
+
+```
+practices/: 10301 lines; budget 10305 (4 to spare)
+  review.md: 2195 lines; budget 2195
+  releasing.md: 1476 lines; budget 1476
+  testing.md: 1422 lines; budget 1430
+  any other file may grow to 1000 lines within the total
+lowered: total 10305 -> 10301
+```
+
+No OVER lines. `--lower` lowered the total budget to 10301, and `tools/practices-budget.json`
+is committed with this report.
