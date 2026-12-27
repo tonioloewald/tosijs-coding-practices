@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { readFileSync } from 'fs'
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
+import { tmpdir } from 'os'
 import { join } from 'path'
 
 // The maintenance dist-tag block runs in the build job and again in the stage job, from the
@@ -10,17 +11,19 @@ const blocks = [...template.matchAll(/# >>> maintenance dist-tag[^\n]*\n([\s\S]*
   m[1].replace(/^ {10}/gm, ''),
 )
 
-// The readiness parser inside the stage job's "Ready for approval" step: npm's staged entry
-// had no documented shape, so the parser is tested against the shapes it might take.
-const readyStep = template.slice(template.indexOf('- name: Ready for approval'))
-const readyJs = readyStep.match(/node -e '\n([\s\S]*?)\n\s*' "\$RUNNER_TEMP\/staged\.json"/)?.[1] ?? ''
+// The build job's read of the registry, run with a curl that answers what the case needs.
+const registryState = (template.match(/# >>> registry state[^\n]*\n([\s\S]*?)# <<< registry state/)?.[1] ?? '').replace(/^ {10}/gm, '')
 
-function readiness(staged: unknown, version: string) {
-  const dir = Bun.env.TMPDIR ?? '/tmp'
-  const file = `${dir}/staged-${Math.random().toString(36).slice(2)}.json`
-  require('fs').writeFileSync(file, typeof staged === 'string' ? staged : JSON.stringify(staged))
-  const r = Bun.spawnSync(['node', '-e', readyJs, file, version])
-  return r.stdout.toString().trim()
+function latestBefore(http: string, packument: string, env: Record<string, string> = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'publish-template-'))
+  writeFileSync(join(dir, 'body'), packument)
+  writeFileSync(join(dir, 'curl'), `#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && cp "${dir}/body" "$2"; shift; done\nprintf ${http}\n`)
+  chmodSync(join(dir, 'curl'), 0o755)
+  const r = Bun.spawnSync(['bash', '-euo', 'pipefail', '-c', `${registryState}\necho "latest=$LATEST_BEFORE"`], {
+    env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, RUNNER_TEMP: dir, NAME: 'pkg', VERSION: '1.0.0', DRY_RUN: 'false', VERIFY_ONLY: 'false', ...env },
+  })
+  rmSync(dir, { recursive: true, force: true })
+  return { ok: r.exitCode === 0, out: r.stdout.toString() + r.stderr.toString() }
 }
 
 function distTag(version: string, latestBefore: string, start = 'latest') {
@@ -58,22 +61,27 @@ describe('templates/publish.yml maintenance dist-tag', () => {
   })
 })
 
-describe('templates/publish.yml readiness parser', () => {
-  test('it is found in the template', () => {
-    expect(readyJs).toContain('validating')
+describe('templates/publish.yml registry state', () => {
+  const published = JSON.stringify({ versions: { '0.9.0': {} }, 'dist-tags': { latest: '0.9.0' } })
+
+  test('reads latest from the registry; a published version is refused', () => {
+    expect(latestBefore('200', published)).toEqual({ ok: true, out: 'latest=0.9.0\n' })
+    expect(latestBefore('200', published, { VERSION: '0.9.0' }).out).toContain('already published')
+    expect(latestBefore('200', published, { VERSION: '0.9.0', VERIFY_ONLY: 'true' })).toEqual({ ok: true, out: 'latest=0.9.0\n' })
   })
 
-  test('reads the state and id of the entry for this version, whatever the list is wrapped in', () => {
-    expect(readiness([{ version: '1.2.3', status: 'validating', id: 'abc' }], '1.2.3')).toBe('validating abc')
-    expect(readiness({ objects: [{ version: '1.2.3', status: 'pending_approval', id: 'abc' }] }, '1.2.3')).toBe('ready abc')
-    expect(readiness({ items: [{ spec: 'x@1.2.3', state: 'READY', stageId: 's1' }] }, '1.2.3')).toBe('ready s1')
-    expect(readiness([{ version: '1.2.3', validation: { status: 'failed' } }], '1.2.3')).toBe('failed -')
+  test('a name npm has never seen: a dry run goes on, a real run says how the first version ships (#3735)', () => {
+    const dry = latestBefore('404', '{"error":"Not found"}', { DRY_RUN: 'true' })
+    expect(dry.ok).toBe(true)
+    expect(dry.out).toContain('latest=\n')
+    const real = latestBefore('404', '{"error":"Not found"}')
+    expect(real.ok).toBe(false)
+    expect(real.out).toContain('published by hand')
   })
 
-  test("an entry for another version, no status, or unreadable JSON doesn't read as ready", () => {
-    expect(readiness([{ version: '1.2.2', status: 'ready' }], '1.2.3')).toBe('notfound -')
-    expect(readiness([{ version: '1.2.3' }], '1.2.3')).toBe('unknown -')
-    expect(readiness('not json', '1.2.3')).toBe('unknown -')
-    expect(readiness([{ version: '1.2.3', status: 'pending' }], '1.2.3')).toBe('validating -')
+  test("a registry that didn't answer is not read as an unpublished name", () => {
+    const down = latestBefore('503', '', { DRY_RUN: 'true' })
+    expect(down.ok).toBe(false)
+    expect(down.out).toContain('answered 503')
   })
 })

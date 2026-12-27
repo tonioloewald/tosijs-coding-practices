@@ -33,8 +33,8 @@ adopted it yet keep the manual path in [releasing.md](./releasing.md).
 2. Agent or maintainer: **Actions → Publish → Run workflow** with the tag, or
    `gh workflow run publish.yml -f tag=vX.Y.Z`. **Then don't tell the owner yet.** Start
    `bun <practices>/tools/publish-watch.ts --tag vX.Y.Z --project <board project>` in the
-   background: it files the owner's one card ("Approve <pkg>@<version> on npm") when npm can
-   take the approval, and closes it when the run has verified the release. A request sent at
+   background: it files the owner's one card ("Approve <pkg>@<version> on npm") when npm has
+   finished validating, and closes it when the run has verified the release. A request sent at
    dispatch arrives while the checks and npm's validation are still running, and gets
    forgotten (owner, 2026-12-23). When it prints `asked the owner: #N`, poke the owner as well:
    a push notification (PushNotification in Claude Code; watch the output with Monitor) naming
@@ -46,12 +46,12 @@ adopted it yet keep the manual path in [releasing.md](./releasing.md).
    **Nothing touches the registry before every check passes**: a staged version burns its
    number exactly as a publish does.
 4. Maintainer approves with 2FA. **npm validates a staged package before it can be approved**, and
-   the Staged Packages page says so while it runs. That, not the workflow, is where the
-   stage-to-publish lag comes from. haltija 1.13.0-beta.1 went from staged to served in 17
-   minutes, validation and approval included. The stage job's **Ready for approval** step polls
-   `npm stage list` until validation passes and prints npm's entry in the summary; that step
-   passing is the signal `publish-watch.ts` files the card on. Then the stage job ends: its
-   credential lives minutes. The wait for the approval is in the verify job, which holds none.
+   the Staged Packages page says so while it runs (6 minutes for tjs-lang 0.14.11; reload it, it
+   doesn't update by itself). **CI can't tell when that ends**: npm refuses `npm stage list` to OIDC
+   credentials. So `publish-watch.ts` asks, with this machine's npm login (`validating`, then
+   `staged`). Not signed in? It files the card 15 minutes after staging and says nobody checked
+   (#5981). The stage job ends once staged; the wait for the approval is in the verify job,
+   which holds no credential.
 5. The run verifies: published `integrity` equals the staged tarball's, dist-tags are right, a
    prerelease is never `latest`, and the consumer smoke test runs on the **registry's** copy.
 
@@ -77,6 +77,9 @@ npmjs.com → package → **Settings → Trusted Publisher → GitHub Actions**:
 | Workflow filename | `publish.yml` (filename only) |
 | Environment | blank |
 | Allow `npm publish` | **unchecked** (npm itself labels it "not recommended"; staging is always allowed) |
+
+**A new package's first version is published by hand** (`npm publish --access public`, 2FA): npm
+sets up a trusted publisher only on a package that exists. A `dry_run` works before that (#3735).
 
 After the first verified publish, optionally set **Publishing access → "Require two-factor
 authentication and disallow tokens"** — redundant if the *account* already disallows tokens,
@@ -180,19 +183,6 @@ This is standing rollout 2 in [`rollouts.md`](rollouts.md): agents adopt it with
    A release script that assumes the sibling should say so when it's missing.
 8. Before the first real release: `dry_run` on the branch, and read it through to the stop
    before staging.
-
-## Known gaps (raised by reviews, not yet decided)
-
-- **The practices checkout in `publish.yml` is unpinned.** It checks out this repo's default
-  branch, so on release day `release-doctor`, `attest --verify-shipped` and `publish-smoke` are
-  whatever HEAD holds here, while the attestation was made by the releaser's local checkout.
-  Pinning trades that for missing fixes. The other option is recording the practices SHA in
-  `release-attestation.json` and comparing it. Raised by tosijs-3d-ensemble's 0.4.0 review.
-- **A missing attestation is skipped silently.** "Tarball matches the attested build" is
-  `if: hashFiles('release-attestation.json') != ''`. For a repo that declares
-  `attestedLanes`, a missing file should FAIL. `release-doctor` does run the lanes in that case,
-  so it is not a hole, but on a runner that cannot render the error reads as a browser failure,
-  not as "you forgot to attest".
 
 ## History
 
