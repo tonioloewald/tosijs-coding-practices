@@ -69,6 +69,13 @@ row, verify against the project and fix it; update the row's "As of" date whenev
 - A skill with assets is a flat folder, `tools/<name>/SKILL.md` plus its files; the script
   ships the whole folder.
 
+## Changing the publish template
+
+- **`templates/publish.yml` changes in two commits, then on the board.** Tools first; then the
+  template with `PRACTICES_REF` set to that commit; then
+  `virta set 2557 check=file-equals:.github/workflows/publish.yml@<its sha256>`, until that
+  notice retires. A stale hash there meant no repo could adopt two versions running (#5981).
+
 ## Domain context you need to write good entries
 
 - The stack's core UI model is **observant, not reactive** — static-by-default DOM with
