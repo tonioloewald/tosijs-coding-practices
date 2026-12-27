@@ -109,6 +109,23 @@ describe('release-doctor', () => {
   })
 })
 
+describe('release-doctor review verdicts', () => {
+  const TABLE = '```\nreview cycle since v0.1.0:\n  round verdict           blockers  majors  minors  report\n  1     GO_WITH_FOLLOWUPS 0         1       14      reviews/a.md\nVERDICT: PROCEED\n```\n'
+  const record = (recommendation: string) => `<!-- review-record ${JSON.stringify({ v: 1, recommendation, blockers: [] })} -->\n`
+  const line = (report: string) =>
+    doctor(repo({ 'package.json': pkg('0.1.0'), 'CHANGELOG.md': '## [0.1.0]\n', 'reviews/0.1.1.md': report })).split('\n').find((l) => l.includes('review verdicts'))
+
+  test("a report's own findings table is not a BLOCK, with a record or without (#6000)", () => {
+    expect(line(`# Report\n${TABLE}${record('GO_WITH_FOLLOWUPS')}`)).toBe('✅ review verdicts')
+    expect(line(`# Report\n${TABLE}`)).toBe('✅ review verdicts')
+  })
+
+  test('a BLOCK still warns, from the record or, in an older report, from the text', () => {
+    expect(line(`# Report\nNot ready.\n${record('BLOCK')}`)).toContain('⚠️  review verdicts')
+    expect(line('# Report\n\n**Verdict: BLOCK**\n')).toContain('⚠️  review verdicts')
+  })
+})
+
 describe('release-doctor instructions budget', () => {
   const withBudget = (budget?: number) =>
     JSON.stringify({ name: 'x', version: '0.1.0', license: 'Apache-2.0', ...(budget === undefined ? {} : { releaseDoctor: { instructionsBudget: budget } }) })

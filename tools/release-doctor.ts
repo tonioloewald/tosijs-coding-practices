@@ -21,6 +21,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'fs'
 import { join } from 'path'
 import { gzipSync } from 'zlib'
 import { parseArgs } from './args.ts'
+import { parseRecord } from './review-cycle.ts'
 import { verifyAttestation } from './attest.ts'
 import {
   addedLines,
@@ -658,7 +659,10 @@ const buildScript = declaredBuild
     for (const f of readdirSync(dir).filter((f) => f.endsWith('.md')))
       {
         const body = readFileSync(join(dir, f), 'utf8')
-        if (!/verdict[:*\s]+block/i.test(body)) continue
+        // The record review-cycle.ts reads says it exactly; the text is for reports older than it.
+        // (That report's own table is headed "verdict  blockers", which the text match read as BLOCK: #6000.)
+        const record = parseRecord(body)
+        if (record ? record.recommendation !== 'BLOCK' : !/verdict[:*\s]+block\b/i.test(body)) continue
         /*
         A RESOLVED report is not a finding.
 
