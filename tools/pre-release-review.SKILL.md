@@ -109,7 +109,8 @@ install** before treating it as a code defect — a stale `node_modules` has fak
    bun {{skill-dir}}/security-surface.ts --base <baseRef>
    ```
    Pass its whole output as `securitySurface` below. The security lens may skip its review
-   only when this says `VERDICT: none`. If it warns that no `releaseDoctor.securityEntries`
+   only when this says `VERDICT: none`. Its `LENS store: skip` and `LENS idiom: skip` lines keep
+   those reviewers from starting where they can't apply; the report names each one not run. If it warns that no `releaseDoctor.securityEntries`
    are declared, tell the user: the project should list its sandbox, auth and other boundary
    entry points in `package.json` (try them first with `--entries a.ts,b.ts`).
 
@@ -151,10 +152,10 @@ install** before treating it as a code defect — a stale `node_modules` has fak
    is `TIERS` in the workflow, and this list says when to run each. Run
    `bun tools/release-doctor.ts` (Tier 0, free, mechanical) before ANY model review:
    - `tier: "always-on"` + `depth: "fast"` — for any substantive change; never keyed to the version letter. Security exits in one
-     line when the diff touches no security surface, and idiom when it touches no UI code.
+     line when the diff touches no security surface; idiom doesn't start when no changed file is UI code.
    - `tier: "pre-minor"` (default) + `depth: "full"` — the once-per-coherent-body-of-work gate. Re-reviews after remediation scope to the
-     remediation diff only, per each blocker's stated re-review scope. The store lens closes
-     in one line for a repo that ships no App Store or Google Play app.
+     remediation diff only, per each blocker's stated re-review scope. The store lens doesn't
+     start in a repo that ships no App Store or Google Play app.
    - `tier: "store"` — the **store** lens alone: before any submission or resubmission to
      the App Store or Google Play, over the build about to go. It reviews the store-facing
      whole (the strings in every language, the flows, the listing, the pages it links as

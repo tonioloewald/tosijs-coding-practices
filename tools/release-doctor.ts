@@ -20,6 +20,7 @@ import { $ } from 'bun'
 import { existsSync, readFileSync, readdirSync, statSync } from 'fs'
 import { join } from 'path'
 import { gzipSync } from 'zlib'
+import { parseArgs } from './args.ts'
 import { verifyAttestation } from './attest.ts'
 import {
   addedLines,
@@ -34,6 +35,11 @@ import {
   workflowHygiene,
   type Exemption,
 } from './security-surface.ts'
+import { copyState, templateVersions } from './template-copy.ts'
+
+// Before anything runs: it takes no arguments, and it used to ignore them, so a reviewer's
+// `--help` ran every lane and the build over a live dev server (tosijs-3d, #5958).
+parseArgs(process.argv.slice(2), {}, 'release-doctor.ts (no arguments; run it from a project root. It runs the tests and the build)')
 
 // Where review reports live: the root reviews/ (the default), or docs/reviews/ where docs/ is
 // source rather than a generated site (tjs-lang). Every check that reads reports uses this one
@@ -1306,6 +1312,24 @@ and a muted gate is worse than no gate.
       .flatMap((f) => workflowHygiene(f, readFileSync(join(wfDir, f), 'utf8')))
     const worst = issues.some((i) => i.severity === 'FAIL') ? 'FAIL' : issues.length ? 'WARN' : 'PASS'
     add('workflow hygiene', worst, issues.map((i) => `${i.file} › ${i.job}: ${i.detail}`).join('\n'))
+  }
+
+  // publish.yml is a verbatim copy of the practices template. WARN, never FAIL: a template fix
+  // that landed today must not hold a release. In CI this checkout is pinned to PRACTICES_REF,
+  // which always predates the copy that names it, so only a local run can tell.
+  const publishYml = join(wfDir, 'publish.yml')
+  if (existsSync(publishYml)) {
+    const versions = process.env.GITHUB_ACTIONS ? [] : templateVersions(join(import.meta.dir, '..'), 'templates/publish.yml')
+    const s = copyState(readFileSync(publishYml, 'utf8'), versions)
+    if (!versions.length)
+      add('publish.yml is the current template', 'SKIP', process.env.GITHUB_ACTIONS ? 'checked in a local run' : 'no template history beside this script')
+    else if (s.state === 'current') add('publish.yml is the current template', 'PASS')
+    else if (s.state === 'behind')
+      add('publish.yml is the current template', 'WARN',
+        `${s.by} version(s) behind (it is ${s.rev}'s): copy tosijs-coding-practices/templates/publish.yml over it, then try it with dry_run`)
+    else
+      add('publish.yml is the current template', 'WARN',
+        'it matches no version of tosijs-coding-practices/templates/publish.yml: copy the current one over it, and take a local change to the template')
   }
 
   /*

@@ -18,6 +18,11 @@
  *   3. a CI or publish workflow, or a release script;
  *   4. docs that teach host-integration code ("securityDocs": ["docs/host-*.md", …]).
  *
+ * It also says, from paths and file contents, whether two other lenses can apply at all: `LENS store:
+ * skip` in a repo with no store app, `LENS idiom: skip` when no changed file is UI code. The review
+ * workflow doesn't start a reviewer for those (each used to cost a full agent to answer "not
+ * applicable"; board #5843, Simplify #11).
+ *
  * Pure functions are exported for release-doctor and for tests; nothing here prints a secret.
  */
 
@@ -150,6 +155,39 @@ export function primitiveHits(lines: AddedLine[], files: Set<string>): Primitive
   return hits
 }
 
+/** What in this repo's tracked files says it ships a store app, if anything does. */
+export function storeApp(tracked: string[]): string | undefined {
+  return tracked.find((f) => /(^|\/)(STORES\.md|tosijs-native\.config\.\w+|build\.gradle(\.kts)?)$|\.xcodeproj\//.test(f))
+}
+
+const UI_NAME = /\.(tsx|jsx|css|html)$/
+// Creates, writes, styles or queries DOM, or builds tosijs components. When in doubt it says yes: a
+// wrong yes costs one reviewer's look, a wrong no hides a hand-rolled render.
+const UI_CODE = new RegExp(
+  [
+    String.raw`\bdocument\s*\??\.\s*(create|body|head|query|getElement|activeElement|documentElement|adopted)`,
+    String.raw`\bHTML\w*Element\b|\bcustomElements\b|\bShadowRoot\b`,
+    String.raw`\.(textContent|innerHTML|innerText|classList|className|replaceChildren|appendChild|querySelector(All)?|dataset|style)\b`,
+    String.raw`\belementCreator\b|\}\s*=\s*elements\b|\bextends\s+(Web)?Component\b|\bbind(Text|Value|List|Enabled|Disabled|:)`,
+    // `elements` is also an AST array and a schema's list, so only element creation counts.
+    String.raw`(?<!\.)\belements\.(?!map|forEach|filter|find|some|every|push|at|slice|join|reduce|concat|includes|indexOf|flatMap)\w+\(`,
+    String.raw`import\s*\{[^}]*\b(elements|bind\w*|Component|observe)\b[^}]*\}\s*from\s*['"]tosijs`,
+  ].join('|'),
+)
+const COMMENTS = /\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm
+
+/**
+ * The first changed source file that is UI code. Tests, built output, and code that runs in a
+ * terminal or on a server (bin/, scripts/, tools/, functions/) don't count.
+ */
+export function uiFile(changed: string[], read: (f: string) => string | undefined): string | undefined {
+  return changed.find((f) => {
+    if (/^(dist|docs|bin|scripts|tools|functions)\/|(^|\/)(tests?|node_modules)\/|\.test\.\w+$|\.d\.ts$/.test(f)) return false
+    if (UI_NAME.test(f)) return true
+    return /\.((m|c)?(t|j)s|tjs)$/.test(f) && UI_CODE.test((read(f) ?? '').replace(COMMENTS, ' '))
+  })
+}
+
 export interface WorkflowIssue { file: string; job: string; detail: string; severity: 'FAIL' | 'WARN' }
 
 const SHA = /^[0-9a-f]{40}$/
@@ -243,7 +281,8 @@ if (import.meta.main) {
   const args = parseArgs(process.argv.slice(2), { values: ['--base', '--entries'] }, 'security-surface.ts [--base <ref>] [--entries a.ts,b.ts]')
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   let base = args.value('--base') ?? process.env.RELEASE_DOCTOR_BASE
-  if (!base) base = (await Bun.$`git describe --tags --abbrev=0 --match v*`.nothrow().quiet().text()).trim()
+  // Interpolated: Bun's shell reads a bare v* as a filename pattern, and finding none, runs nothing.
+  if (!base) base = (await Bun.$`git describe --tags --abbrev=0 --match ${'v*'}`.nothrow().quiet().text()).trim()
   if (!base) {
     console.log('security surface: UNKNOWN — no base (no v* tag; pass --base <ref>). The security lens may not fast-exit.')
     process.exit(0)
@@ -264,5 +303,9 @@ if (import.meta.main) {
   const prims = primitiveHits(lines, new Set(s.closure))
   for (const p of prims) console.log(`  primitive in closure diff: ${p.primitive} at ${p.file}:${p.line}`)
   const unknown = !entries.length && changed.some((f) => CODE_EXT.test(f))
+  const store = storeApp((await Bun.$`git ls-files`.nothrow().quiet().text()).split('\n').filter(Boolean))
+  console.log(store ? `LENS store: run — ${store}` : 'LENS store: skip — no STORES.md, tosijs-native config, Xcode or Gradle project here')
+  const ui = uiFile(changed, (f) => (existsSync(join(root, f)) ? readFileSync(join(root, f), 'utf8') : undefined))
+  console.log(ui ? `LENS idiom: run — ${ui}` : 'LENS idiom: skip — no changed file is UI code')
   console.log(surfaceTouched(s) || unknown ? 'VERDICT: touched — the security lens runs its cascade' : 'VERDICT: none — the security lens may take its fast exit')
 }

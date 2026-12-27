@@ -233,8 +233,8 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   round rejected gets checked again on each build.
   One app's 1.0 went through six rounds in nine days: information needed, third-party
   content, subscription links, Apple sites and services, and a territory's permits. Every
-  one of them was knowable before the first submission. A repo that ships no store app
-  closes the lens in one line.
+  one of them was knowable before the first submission. In a repo that ships no store app
+  the lens doesn't start (`tools/security-surface.ts` says so).
   **For an app, the trigger is the upload, not a tag** (owner, 2026-12): a store app ships
   build numbers, often several a day, and never tags a version the way a library does, so
   "before cutting a tag" never fires. Review before uploading a tree no review has covered:
@@ -838,10 +838,11 @@ predicate that refuses what it does not recognise, plus a completeness test that
 unmarked field of the kind the gate guards. — seen in: tosijs-3d-ensemble (0.4.0)
 
 **A fix that claims a class ("no X on any route", "every door") ships a test that enumerates
-the class by parsing the source**, so a new member fails a test instead of the next review.
+the class by parsing the source** and deletes the single-case tests that one replaces
+([testing.md](testing.md)), so a new member fails a test instead of the next review.
 Rows listed by hand in the test are the instance-fix again, in test form: they cover what was
-found, and the claim covers everything. If the class can't be found mechanically, the claim
-is too big: narrow it to the members listed. — seen in: tjs-lang (0.14.0, `guest-key-writes`)
+found. If the class can't be found mechanically, the claim is too big: narrow it to the
+members listed. — seen in: tjs-lang (0.14.0, `guest-key-writes`)
 
 **The signature is measurable mid-flight: plot findings per round, and read the curve, not the
 count** (`tools/review-cycle.ts` prints it before every review). Class-fixing decays — each sweep removes a population, so later rounds find less.
@@ -1524,7 +1525,9 @@ tested against reality.
 - Did this release **contradict, outdate, or vindicate** a documented practice? A practice
   that didn't match reality is a **bug in the knowledge base** — fix it (with attribution),
   don't route around it.
-- What did we learn that **would have saved time if it had been written down**? Add it.
+- Which mistake here was **already covered by a practice**? More prose isn't the fix: name the
+  check that would have caught it and the prose that check lets us cut.
+- What did we learn that no practice covers and **would have saved time**? Add it, as a check if it can be one.
 - Did the **process** hold? Did a lens miss something that bit us; is a lens dead weight; did
   the gate work? Adjust the lenses and criteria — including this list.
 - Are this project's own `CLAUDE.md` / `AGENTS.md` still accurate after the change?
@@ -1543,10 +1546,7 @@ tested against reality.
   something that can be *checked* — and it is not noticed. Observed twice in one cycle:
   a write-back landed at 11:46 and the repo landed "clears both blockers from the re-review"
   at 14:14, while `TODO.md` carried a checked `[x] Lens-8 write-back complete` describing a
-  state that had stopped being true two and a half hours earlier. The first review of that
-  cycle proposed exactly this amendment; the round that was supposed to apply it added a
-  different paragraph instead, and the failure recurred within 48 hours. — seen in: tjs-lang
-  (0.13.0)
+  state that had stopped being true two and a half hours earlier. — seen in: tjs-lang (0.13.0)
   The write-back must postdate the LAST blocker-remediation wave
   (each wave can supersede earlier lessons — tosijs-schema v1.5.0's wave-2 denylist lesson was
   itself the wave-4 defect). And check push state: if the practices checkout is ahead of
@@ -2136,7 +2136,7 @@ unique to this list:
 Agents write React-shaped code by default and hand-roll what tosijs already provides; the
 general lenses don't catch it because the code is often *correct*, just in the wrong
 idiom, and it pays later in edge cases. **The lens runs in `always-on` and `pre-minor`**,
-closing in one line when the diff touches no UI code. It used to run only by name, so app
+unless no changed file is UI code (`tools/security-surface.ts` decides). It used to run only by name, so app
 reviews never ran it, and a hand-rolled render reached the owner as cosmetic bugs that were
 hard to reproduce: a settings card rewrote every line whenever any account data arrived, six
 times in its first three seconds, and flickered under the finger. The fix added "write only

@@ -19,9 +19,11 @@ async function runWorkflow(args: Record<string, unknown>) {
   const body = source.replace(/^export const meta/m, 'const meta')
   const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor
   const prompts: string[] = []
+  const labels: string[] = []
   const agent = async (prompt: string, opts: { label?: string }) => {
     prompts.push(prompt)
     const label = opts.label ?? ''
+    labels.push(label)
     if (label === 'review:correctness')
       return { lens: 'correctness', gates: [], findings: [{ severity: 'blocker', title: 't', file: 'src/a.ts', line: 12, failureScenario: 'x', recommendation: 'y' }] }
     if (label.startsWith('review:')) return { lens: label.slice(7), gates: [], findings: [] }
@@ -41,7 +43,7 @@ async function runWorkflow(args: Record<string, unknown>) {
   const result = await new AsyncFunction('args', 'agent', 'parallel', 'pipeline', 'phase', 'log', body)(
     args, agent, parallel, pipeline, () => {}, () => {},
   )
-  return { result, prompts }
+  return { result, prompts, labels }
 }
 
 test('a REFUSED cycle returns before any lens runs', async () => {
@@ -67,4 +69,21 @@ test('an owner override leads the report and is recorded', async () => {
   const { result } = await runWorkflow({ baseRef: 'v1.0.0', tier: 'always-on', cycle: 'head: abc1234\noverride: ship the auth fix today, card #12\nVERDICT: PROCEED' })
   expect(result.reportMarkdown.startsWith('**Re-review refusal overridden by the owner:** ship the auth fix today, card #12')).toBe(true)
   expect(result.reportMarkdown).toContain('"override":"ship the auth fix today, card #12"')
+})
+
+test('a lens the Tier 0 facts rule out does not start, and the report says so', async () => {
+  const securitySurface = 'LENS store: skip — no STORES.md here\nLENS idiom: skip — no changed file is UI code\nVERDICT: none'
+  const { result, prompts, labels } = await runWorkflow({ baseRef: 'v1.0.0', tier: 'pre-minor', securitySurface })
+  expect(labels).not.toContain('review:store')
+  expect(labels).not.toContain('review:idiom')
+  expect(labels).toContain('review:security')
+  expect(prompts.find((p) => p.includes('completeness critic'))).toMatch(/did NOT run this time: [^—]*idiom, store —/)
+  expect(result.reportMarkdown).toContain('Lens not run: store (no STORES.md here).')
+  expect(result.reportMarkdown).toContain('"skipped":["store","idiom"]')
+})
+
+test('a lens asked for by name runs whatever the facts say, and without the facts every lens does', async () => {
+  const byName = await runWorkflow({ tier: 'idiom', securitySurface: 'LENS idiom: skip — no changed file is UI code' })
+  expect(byName.labels).toContain('review:idiom')
+  expect((await runWorkflow({ tier: 'pre-minor' })).labels).toEqual(expect.arrayContaining(['review:store', 'review:idiom']))
 })

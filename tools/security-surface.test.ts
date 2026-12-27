@@ -11,7 +11,9 @@ import {
   parseAudit,
   primitiveHits,
   scanSecrets,
+  storeApp,
   surfaceTouched,
+  uiFile,
   workflowHygiene,
 } from './security-surface.ts'
 
@@ -145,4 +147,57 @@ describe('dependency trees and advisories', () => {
     expect(exemptionState({ reason: 'r', expires: 'soon' }, today)).toBe('invalid')
     expect(exemptionState({ reason: 'r', expires: '2026-10-01' }, today)).toBe('expired')
   })
+})
+
+describe('which lenses can apply', () => {
+  test('a store app is known by its tracked files', () => {
+    expect(storeApp(['src/a.ts', 'package.json'])).toBeUndefined()
+    expect(storeApp(['STORES.md'])).toBe('STORES.md')
+    expect(storeApp(['app/tosijs-native.config.ts'])).toBe('app/tosijs-native.config.ts')
+    expect(storeApp(['ios/App.xcodeproj/project.pbxproj'])).toBe('ios/App.xcodeproj/project.pbxproj')
+  })
+
+  const ui = (path: string, text = '') => uiFile([path], () => text) === path
+  test('UI code is what creates, writes or binds DOM', () => {
+    for (const text of [
+      "const { div, span } = elements",
+      "import { bind, tosi } from 'tosijs'\nbind(line, app.name, text)",
+      "row.replaceChildren(...rows)",
+      "title.textContent = show.title",
+      "class Panel extends Component {}",
+      "span({ bindText: app.name })",
+      "document.querySelector('main')",
+    ]) expect({ text, ui: ui('src/app.tjs', text) }).toEqual({ text, ui: true })
+    expect(ui('src/theme.css')).toBe(true)
+    expect(ui('index.html')).toBe(true)
+  })
+
+  test("compiler, schema and server code isn't, nor are tests, scripts, built output and comments", () => {
+    for (const text of [
+      'return node.elements.map((el) => evaluate(el, ctx))', // tjs-lang's VM
+      "else if (p.type === 'AssignmentPattern') bind(p.left)", // its emitter
+      'const ids = elements.map((e) => e.id)',
+      '/* e.g. title.textContent = x */ export const a = 1',
+    ]) expect({ text, ui: ui('src/vm/runtime.ts', text) }).toEqual({ text, ui: false })
+    const dom = "title.textContent = 'x'"
+    for (const path of ['src/app.test.ts', 'bin/deploy.ts', 'functions/index.js', 'dist/index.js', 'docs/index.html', 'README.md'])
+      expect({ path, ui: ui(path, dom) }).toEqual({ path, ui: false })
+  })
+})
+
+test('run without --base, it diffs against the last v* tag and says which lenses can apply', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'security-surface-cli-'))
+  const git = (...args: string[]) => Bun.spawnSync(['git', '-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], { cwd: dir })
+  git('init', '-q')
+  writeFileSync(join(dir, 'package.json'), '{"name":"x"}')
+  git('add', '-A')
+  git('commit', '-qm', 'one')
+  git('tag', 'v1.0.0')
+  writeFileSync(join(dir, 'a.ts'), 'export const a = 1\n')
+  git('add', '-A')
+  git('commit', '-qm', 'two')
+  const out = Bun.spawnSync(['bun', join(import.meta.dir, 'security-surface.ts')], { cwd: dir }).stdout.toString()
+  expect(out).toContain('security surface since v1.0.0 (1 files changed)')
+  expect(out).toMatch(/^LENS store: skip — /m)
+  expect(out).toMatch(/^LENS idiom: skip — /m)
 })

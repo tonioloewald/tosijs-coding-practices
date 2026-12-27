@@ -24,7 +24,9 @@ entry should answer *why*, so the next reader can tell when it stops applying.
 3. **Attribute it.** End the entry with `— seen in: project-a, project-b`. This is how we
    tell a battle-tested pattern from a guess.
 4. **Deduplicate — and grep for the parallel mention.** If it overlaps an existing entry,
-   sharpen that entry instead of adding a parallel one. Contradictions are bugs — resolve
+   sharpen that entry instead of adding a parallel one. **If the entry was there and the mistake
+   happened anyway, more prose won't stop it:** propose the check that would (release-doctor, a
+   hook, a type, a test that enumerates), and cut the prose it replaces. Contradictions are bugs — resolve
    them, don't stack them. In particular, **when you correct a project-specific entry, grep
    the cross-cutting docs for the same fact** (`deployment.md`, `performance.md`,
    `code-quality.md`, `00-stack.md` often restate a project detail from a broader angle) and

@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs'
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
+import { templateVersions } from './template-copy'
 
 // release-doctor runs on import, so it is driven as a process against scratch repos — never
 // against a live sibling repo, whose committed build output it can rewrite.
@@ -135,5 +136,35 @@ describe('release-doctor instructions budget', () => {
 
   test('a repo with no instructions files has nothing to budget', () => {
     expect(doctor(repo({ 'package.json': withBudget(), 'CHANGELOG.md': '## [0.1.0]\n\n- First.\n' }))).not.toContain('instructions budget')
+  })
+})
+
+describe('release-doctor arguments', () => {
+  test('an unknown flag runs nothing (#5958)', () => {
+    const dir = repo({ 'package.json': JSON.stringify({ name: 'x', version: '0.1.0', scripts: { build: 'touch built' } }) })
+    const r = Bun.spawnSync(['bun', DOCTOR, '--help'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' })
+    expect(r.exitCode).toBe(2)
+    expect(r.stderr.toString()).toContain('usage: release-doctor.ts')
+    expect(existsSync(join(dir, 'built'))).toBe(false)
+  })
+})
+
+describe('release-doctor publish template', () => {
+  const versions = templateVersions(join(import.meta.dir, '..'), 'templates/publish.yml')
+  const line = (publishYml?: string, env: Record<string, string> = {}) => {
+    const dir = repo({ 'package.json': pkg('0.1.0'), 'CHANGELOG.md': '## [0.1.0]\n', ...(publishYml === undefined ? {} : { '.github/workflows/publish.yml': publishYml }) })
+    const out = Bun.spawnSync(['bun', DOCTOR], { cwd: dir, env: { ...process.env, GITHUB_ACTIONS: '', ...env }, stdout: 'pipe', stderr: 'pipe' }).stdout.toString()
+    return out.split('\n').find((l) => l.includes('publish.yml is the current template'))
+  }
+
+  test('says current, how far behind, or edited', () => {
+    expect(line(versions[0].text)).toBe('✅ publish.yml is the current template')
+    expect(line(versions[2].text)).toContain(`⚠️  publish.yml is the current template — 2 version(s) behind (it is ${versions[2].rev}'s)`)
+    expect(line(versions[0].text + '# mine\n')).toContain('matches no version')
+  })
+
+  test('says nothing without a publish.yml, and skips in CI, where this checkout is pinned to an older commit', () => {
+    expect(line()).toBeUndefined()
+    expect(line(versions[2].text, { GITHUB_ACTIONS: 'true' })).toContain('⏭️  publish.yml is the current template — checked in a local run')
   })
 })

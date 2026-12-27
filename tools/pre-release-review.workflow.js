@@ -12,7 +12,8 @@ export const meta = {
 // ---- inputs -----------------------------------------------------------------
 // args: { baseRef?, bump?: 'patch'|'minor'|'major', scope?, depth?: 'fast'|'full', repoDir?, securitySurface?, cycle? }
 // securitySurface: the text `tools/security-surface.ts --base <baseRef>` printed (Tier 0); the
-// security lens may fast-exit only when it says none.
+// security lens may fast-exit only when it says none, and its `LENS <key>: skip` lines keep a lens
+// that can't apply from starting.
 // args may arrive as a JSON string depending on the caller — parse defensively
 // (this silently degraded three real runs to base='main', an empty diff)
 const opts = typeof args === 'string' ? JSON.parse(args) : args || {}
@@ -70,12 +71,12 @@ const depth = opts.depth || 'full'
 // every one found drift no release review had looked at, because the docs lens ran only by name.
 const tier = opts.tier || 'pre-minor'
 const TIERS = {
-  // idiom: always in, like security and store; its gate 0 closes it in one line for a diff with
-  // no UI code. It ran only by name, so app reviews never ran it, and rebuild-the-DOM bugs
+  // idiom: always in, like security and store; it doesn't start when no changed file is UI code
+  // (LENS_SKIPS below). It ran only by name, so app reviews never ran it, and rebuild-the-DOM bugs
   // (redraws on every state change, cosmetic and hard to reproduce) reached the owner (2026-12).
   'always-on': ['correctness', 'security', 'blast-radius', 'idiom'],
-  // store: always in the pre-tag gate, like security; its gate 0 closes it in one line for a
-  // repo that ships no store app (2026-12: one app's 1.0 was rejected one guideline per round,
+  // store: always in the pre-tag gate, like security; it doesn't start in a repo that ships no
+  // store app (2026-12: one app's 1.0 was rejected one guideline per round,
   // six rounds, every one knowable before the first submission).
   'pre-minor': ['correctness', 'efficiency', 'security', 'docs', 'blast-radius', 'store', 'idiom'],
   // the store lens alone, before a submission or resubmission, over the build about to go.
@@ -168,7 +169,8 @@ Report 7b findings even when they are not defects in the diff (e.g. "issue #N ha
     title: 'Practices & process self-review',
     checks: `The review reviews itself. Read the shared practices — the repo at https://github.com/tonioloewald/tosijs-coding-practices (or the sibling checkout ../tosijs-coding-practices — \`git -C\` pull it first, a stale checkout serves stale practices — or this project's CLAUDE.md/AGENTS.md pointer) — and ask:
 - Did this release **contradict, outdate, or vindicate** a documented practice? A practice that didn't match reality is a BUG IN THE KNOWLEDGE BASE — say so and propose the correction (with attribution), don't route around it.
-- What did we learn here that **would have saved time if it had been written down**? Propose the entry and which doc it belongs in.
+- Which mistake here was **already covered by a practice**? Prose didn't stop it, so more prose (a "recurred in", a sharper bullet) isn't the fix: name the check that would have caught it (release-doctor, a hook, a type, a test that enumerates) and the prose that check lets us cut. If no check can, say why.
+- What did we learn that no practice covers and **would have saved time**? Propose the entry and which doc it belongs in, or the check if it can be one.
 - Did the **process** hold — did a lens miss something that bit us, is a lens dead weight, did the gate work?
 - If the repo carries a PRIOR lens-8 write-back claim (a checked TODO item, a docs/reviews report), verify it NAMES THE COMMIT RANGE it covered (\`<base>..<sha>\`) and that nothing landed after it. A claim with no range, or one that predates later commits while asserting completion, is a finding — staleness must be checkable, not merely noticeable.
 - Are this project's own CLAUDE.md / AGENTS.md still accurate after the change?
@@ -321,7 +323,7 @@ const CASCADES = {
 4. Breaking or tightening? -> MEASURE the consumer footprint (downloads + dependents + owner knowledge); grade severity against the measured base, both directions.`,
   practices: `1. Did the practices move under this project? (git log --since last release on the practices checkout) Each change touching this project -> dispositioned: adopted / already compliant / deliberately diverging (recorded).
 2. Does a prior lens-8 write-back exist? -> does it name its commit range, and has anything landed after it? Stale claim = finding.
-3. Did this release contradict or vindicate a documented practice? (judgement, triggered by an OBSERVED divergence — name the practice and the observation.)
+3. Did this release contradict or vindicate a documented practice? (judgement, triggered by an OBSERVED divergence — name the practice and the observation.) A documented practice that was BROKEN here -> the finding is the missing check, and the prose it replaces.
 4. Read reviews/AAR.md entries since the last pass — this lens is where their analysis happens. Deterministic triggers: a recorded blocker->fix->blocker cycle (-> ask WHY the review didn't frame the class the first time, and WHY the fix didn't close it); recurring friction lines (-> tooling opportunity); a lens returning zero findings twice running (dead weight, or nobody looked — say which); a check that fired but has never been seen red.`,
   security: `1. Does the Tier 0 security surface say NONE (or, without it, does the diff change no source, manifest, workflow or host-integration doc)? YES -> say so; done. Otherwise -> whole-subsystem depth over every surface it lists (holes are latent; diff size is irrelevant).
 2. For each reachable surface: who can hit it, from where, unauthenticated? (fact)
@@ -387,7 +389,12 @@ const FOLDED = {
   'blast-radius': `\n- STRUCTURAL DUPLICATION AS SEVERED PROPAGATION: if the diff adds or entrenches a parallel code path / structural twin (two implementations of one behavior), report it HERE with the propagation argument — and note it CANNOT be deferred without a recorded keep-decision (structural twins compound: every future fix must land twice).`,
 }
 LENSES.forEach((l) => { if (FOLDED[l.key]) l.checks += FOLDED[l.key] })
-const activeLenses = LENSES.filter((l) => (TIERS[tier] || TIERS['pre-minor']).includes(l.key))
+// Lenses the Tier 0 facts rule out: `LENS store: skip — <why>`. A lens asked for by name (tier
+// 'store' or 'idiom') always runs, and without the facts every lens in the tier does.
+const LENS_SKIPS = {}
+for (const m of String(opts.securitySurface || '').matchAll(/^LENS (store|idiom): skip — (.+)$/gm))
+  if (m[1] !== tier && (TIERS[tier] || TIERS['pre-minor']).includes(m[1])) LENS_SKIPS[m[1]] = m[2]
+const activeLenses = LENSES.filter((l) => (TIERS[tier] || TIERS['pre-minor']).includes(l.key) && !LENS_SKIPS[l.key])
 
 const SEVERITY = ['blocker', 'major', 'minor', 'nit']
 
@@ -513,7 +520,7 @@ Scope: run \`${diffCmd}\` and \`git diff --stat ${base}...HEAD\` to see everythi
 
 FIRST run \`git rev-parse --short HEAD\` and make "reviewed at <sha>" your first gate line: the tree can move during a review (practices/review.md, "Record the commit each lens reviewed").${
     cycleClass
-      ? `\n\nTHIS REMEDIATION CLAIMS A CLASS: "${cycleClass}", enumerated by ${cycleClassTest}. A fix led to a blocker last round, so check through your lens that the class is closed, not the instance: does the test find the members by parsing the source (a new member fails it), and does a member it misses exist?`
+      ? `\n\nTHIS REMEDIATION CLAIMS A CLASS: "${cycleClass}", enumerated by ${cycleClassTest}. A fix led to a blocker last round, so check through your lens that the class is closed, not the instance: does the test find the members by parsing the source (a new member fails it), does a member it misses exist, and did the commit delete the single-case tests it replaces (a leftover is a minor finding)?`
       : ''
   }
 
@@ -671,12 +678,14 @@ const record = {
     .map((f) => ({ lens: f.lens, file: f.file, line: f.line || null, verified: f.verified })),
   majors: survived.filter((f) => f.severity === 'major').length,
   minors: survived.filter((f) => f.severity === 'minor' || f.severity === 'nit').length,
+  ...(Object.keys(LENS_SKIPS).length ? { skipped: Object.keys(LENS_SKIPS) } : {}),
   ...(cycleOverride ? { override: cycleOverride } : {}),
 }
 const cycleSection = cycleText
   ? `## Review cycle\n\n\`\`\`\n${cycleText}\n\`\`\``
   : '## Review cycle\n\nNot checked: no `cycle` was passed, so whether a fix led to a blocker went unchecked. Run `tools/review-cycle.ts` before the next review.'
-const reportMarkdown = `${cycleOverride ? `**Re-review refusal overridden by the owner:** ${cycleOverride}\n\n` : ''}${report.reportMarkdown}\n\n${cycleSection}\n\n<!-- review-record ${JSON.stringify(record)} -->\n`
+const skipSection = Object.entries(LENS_SKIPS).map(([key, why]) => `Lens not run: ${key} (${why}).\n`).join('')
+const reportMarkdown = `${cycleOverride ? `**Re-review refusal overridden by the owner:** ${cycleOverride}\n\n` : ''}${report.reportMarkdown}\n\n${skipSection ? `${skipSection}\n` : ''}${cycleSection}\n\n<!-- review-record ${JSON.stringify(record)} -->\n`
 
 return {
   base,

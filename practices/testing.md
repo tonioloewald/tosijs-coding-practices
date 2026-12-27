@@ -600,9 +600,9 @@ Covers tosijs-3d-ensemble b02ece7..6f35823.
 
 - **A private Electron instance is the quick way in when no tab is available.**
   `haltija --ci --name <x> --port <n>` launches one (bare `--ci` defers to a running server
-  and launches nothing). Clean it up afterwards: `pkill -f "haltija --ci --name <x>"` kills
-  only the launcher, so also `pkill -f "node_modules/haltija/apps/desktop"` — and never
-  `hj shutdown` when the server is shared, or you kill another project's session.
+  and launches nothing). Clean it up afterwards: its launcher and the Electron process it leaves,
+  each by pid ([development.md](development.md)); every project's Electron matches the same
+  `pkill -f` pattern. Never `hj shutdown` a shared server: it kills another project's session.
   — seen in: tosijs-editor
 
 
@@ -832,9 +832,9 @@ Standing implications:
   question ("is there an unpinned promise here?"), not a deficit to fill.
 - The deliberate exception survives: **security-critical surfaces keep targeted high
   coverage against a written audit** — that is promise-pinning at density, not a percentage.
-- **Retirement applies to suites too.** The quarterly pass may delete echo tests outright —
-  removing a test that measures nothing is a win, not a coverage loss, and the assertion-count
-  meter (below) distinguishes deliberate pruning from silent scope loss.
+- **The commit that adds a class test deletes the tests it replaces**, and its message says
+  `supersedes: <tests>`. So does an owner ruling that removes the behaviour. Check first that the
+  class test fails with each deleted test's fix reverted. An echo test goes whenever you meet it.
 
 — seen in: owner (confessed, 2026-09); corroborated: tosijs (7/7 under green), tjs-lang
 (emitter), the UI vacuous-fixture record

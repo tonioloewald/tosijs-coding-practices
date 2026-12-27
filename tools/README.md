@@ -34,6 +34,7 @@ review](../practices/review.md#the-lens-criteria-in-full). Two pieces:
   Tier 0, `tools/release-doctor.ts`, is a mechanical script that runs before any of them.
   `tools/security-surface.ts` (shipped with the skill, no dependencies) computes which
   security surfaces a diff touches; the security lens may skip only when it says none.
+  It also decides, from paths and file contents, whether the store and idiom reviewers start.
   `tools/review-cycle.ts` (shipped too) prints the findings per round and refuses the next
   review when the last one blocked inside the previous fix, until a class file is committed
   or the owner overrides; the workflow returns before any lens on its `REFUSED`, and appends
