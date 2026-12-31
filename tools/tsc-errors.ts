@@ -67,6 +67,17 @@ export function sortTscErrors(output: string, ownName: string): SortedErrors {
   return { own, others }
 }
 
+/**
+ * One error, reworded for a log line that must NOT read as an error: `file line N: TSnnnn msg`.
+ * GitHub's setup-node registers tsc's problem matcher, which turns any log line shaped like
+ * `file(l,c): error TSnnnn: msg` into an ERROR annotation, so quoting tsc's own line in a warning
+ * made each warning an error on the run too (tosijs-3d-ensemble's dry run 53027272047).
+ */
+export function plainError(line: string): string {
+  const m = line.trim().match(/^(.+?)\((\d+),\d+\): error (TS\d+): (.*?)\.?$/)
+  return m ? `${m[1]} line ${m[2]}: ${m[3]} ${m[4]}` : line.trim().replace(/\berror (TS\d+)/g, '$1')
+}
+
 /** Whether a package.json `repository` field points at one of our repos (github.com/tonioloewald). */
 export function isOurs(repository: unknown): boolean {
   const url =

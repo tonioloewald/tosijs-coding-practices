@@ -29,7 +29,7 @@ import { $ } from 'bun'
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { basename, join, resolve } from 'path'
-import { isOurs, repoName, sortTscErrors } from './tsc-errors'
+import { isOurs, plainError, repoName, sortTscErrors } from './tsc-errors'
 
 const tarballArg = process.argv[2]
 if (!tarballArg || !existsSync(tarballArg)) {
@@ -126,7 +126,7 @@ try {
           const first = lines.find((l) => l.includes(': error TS')) ?? lines[0]!
           const message =
             `${name}@${version}'s own types do not compile for a consumer (skipLibCheck off): ` +
-            `${lines.filter((l) => l.includes(': error TS')).length} error(s) in its .d.ts, e.g. ${first.trim().replace(/\.$/, '')}. ` +
+            `${lines.filter((l) => l.includes(': error TS')).length} error(s) in its .d.ts, e.g. ${plainError(first)}. ` +
             `Not ${pkg.name}'s to fix, so it does not fail this release. ` +
             (ours
               ? `${name} is OURS (${repoName(repository)}): file it on its board before this release goes on.`

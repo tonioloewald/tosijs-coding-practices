@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { isOurs, packageOfPath, repoName, sortTscErrors } from './tsc-errors'
+import { isOurs, packageOfPath, plainError, repoName, sortTscErrors } from './tsc-errors'
 
 // Lines as tosijs-3d-ensemble's dry run printed them (run 52198057725, 2026-12-28).
 const BABYLON = [
@@ -49,6 +49,26 @@ describe('whose error is it', () => {
     const { own, others } = sortTscErrors('error TS5023: Unknown compiler option \'--bogus\'.', 'x')
     expect(own).toHaveLength(1)
     expect(others.size).toBe(0)
+  })
+})
+
+describe('a warning that quotes an error does not read as one', () => {
+  // setup-node's tsc problem matcher (its .github/tsc.json): any log line it matches becomes an
+  // ERROR annotation on the run, which made dry run 53027272047's warnings show as errors.
+  const TSC_MATCHER = /^([^\s].*)[\(:](\d+)[,:](\d+)(?:\):\s+|\s+-\s+)(error|warning|info)\s+TS(\d+)\s*:\s*(.*)$/
+
+  it("tsc's own line matches the matcher, the reworded one does not", () => {
+    expect(TSC_MATCHER.test(TOSIJS_3D[0]!)).toBe(true)
+    const plain = plainError(TOSIJS_3D[0]!)
+    expect(plain).toBe(
+      "node_modules/tosijs-3d/dist/tosi-b3d.d.ts line 3: TS2307 Cannot find module '@babylonjs/gui' or its corresponding type declarations"
+    )
+    expect(TSC_MATCHER.test(plain)).toBe(false)
+    expect(TSC_MATCHER.test(`⚠️ tosijs-3d@0.15.0's own types …, e.g. ${plain}.`)).toBe(false)
+  })
+
+  it('a line it cannot parse loses its "error TS" shape anyway', () => {
+    expect(plainError('weird error TS1234: thing')).toBe('weird TS1234: thing')
   })
 })
 
