@@ -224,11 +224,11 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   round costs days. So the lens reviews the store-facing whole, not the diff:
   - the strings in every language;
   - purchases in every state, at iPad width too;
-  - accounts;
-  - others' content and its sources;
+  - accounts, and others' content and its sources;
   - territories and category;
   - privacy answers against the code's endpoints;
-  - the pages the listing links, fetched live.
+  - the pages the listing links, fetched live;
+  - for Google Play, what only Play asks, read from Google's pages that day (its numbers move).
   Its goal is to name every guideline that could be cited, at once. Every class an earlier
   round rejected gets checked again on each build.
   One app's 1.0 went through six rounds in nine days: information needed, third-party

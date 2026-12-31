@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
@@ -6,6 +6,8 @@ import { templateVersions } from './template-copy'
 
 // release-doctor runs on import, so it is driven as a process against scratch repos — never
 // against a live sibling repo, whose committed build output it can rewrite.
+// Each test starts the doctor several times; on a busy machine Bun's 5 seconds isn't enough.
+setDefaultTimeout(60_000)
 const DOCTOR = join(import.meta.dir, 'release-doctor.ts')
 const made: string[] = []
 afterAll(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })))
