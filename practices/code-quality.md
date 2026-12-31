@@ -389,7 +389,7 @@ read side is not a policy. It is half of one. The common shape: markup binds a s
 named target (`data-bind-attr-<name>="path"`), and the review checks that the PATH is readable.
 The NAME is the dangerous half, and nobody looked at it.
 
-Measured, in snowfox's declarative-binding prototype (SNOW-8655, the basis of tosijs#54). A
+Measured, in a closed-source app's declarative-binding prototype (the basis of tosijs#54). A
 path-only allowlist accepted all of these:
 
 - `attr-onclick`, which plants a running handler;
@@ -429,11 +429,11 @@ The rule:
   audit found the deepest one. tosijs treats a plain object passed as a child as a props bag, so
   any text field that receives `{"innerHTML": …}` becomes HTML. Untrusted data needs a closed
   value shape per property (string leaves where text is rendered), or it is trusted content and
-  should be documented that way. snowfox chose the second for now and filed the first (SNOW-8794).
+  should be documented that way. That app chose the second for now and filed the first.
 - **Prove each sink is real with a mutation:** disable the guard and assert the payload actually
   lands (an injected `<img>`, a rewritten href). A refusal message only proves the message.
 
-— seen in: snowfox-app (#1512), tosijs (#54)
+— seen in: a closed-source app, tosijs (#54)
 
 ## A gate that compares paths as strings needs one spelling, and there may not be one
 

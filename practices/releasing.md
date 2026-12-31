@@ -541,7 +541,7 @@ rc briefly exposed as `latest`, an unpublished tag, or a breaking minor is propo
   consuming tosijs + tosijs-schema); **zero** external repos in any GitHub dependents graph;
   **zero** non-owner issue or PR authors ever, on any repo (dependabot aside). **But the public
   instruments missed real consumers:** per the owner, **Nonono** (his previous startup) and
-  **Snowfox** use(d) **tosijs and tosijs-ui** in production, in private repos — invisible to
+  **a closed-source app** use(d) **tosijs and tosijs-ui** in production, in private repos — invisible to
   every instrument above. So: tosijs and tosijs-ui carry real production responsibility (to
   _known, contactable_ organizations — a known counterparty can absorb a coordinated break in a
   way an anonymous base cannot); the rest of the ecosystem remains measured-zero. The

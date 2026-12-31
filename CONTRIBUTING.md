@@ -22,7 +22,8 @@ entry should answer *why*, so the next reader can tell when it stops applying.
    where a reader would look first and cross-link with a relative link.
 2. **Write it as guidance**, not narrative. Prefer: *do X because Y; the trap is Z.*
 3. **Attribute it.** End the entry with `— seen in: project-a, project-b`. This is how we
-   tell a battle-tested pattern from a guess.
+   tell a battle-tested pattern from a guess. Someone else's closed code is `a closed-source
+   app`: no name, ticket or PR number.
 4. **Deduplicate — and grep for the parallel mention.** If it overlaps an existing entry,
    sharpen that entry instead of adding a parallel one. **If the entry was there and the mistake
    happened anyway, more prose won't stop it:** propose the check that would (release-doctor, a

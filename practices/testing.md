@@ -629,7 +629,7 @@ private named Haltija server**, not the Claude-in-Chrome extension.
   Do that *before* concluding anything about rendering, and re-do it after any hard navigate.
 - **Corollary: never A/B two browser instances at once.** The backgrounded one is throttled, so
   the comparison measures focus, not the change.
-— seen in: kith-email, tosijs-3d, tosijs-ui, haltija, snowfox-app (a rAF-starved-but-"visible"
+— seen in: kith-email, tosijs-3d, tosijs-ui, haltija, a closed-source app (a rAF-starved-but-"visible"
 tab produced a confident, wrong "the routes don't render" finding; and a haltija 1.12.1
 co-tenancy A/B manufactured a 3-of-3 reproducible phantom regression — `hj doctor` read green
 throughout both)

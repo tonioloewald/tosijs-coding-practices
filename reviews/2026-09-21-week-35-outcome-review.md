@@ -10,7 +10,7 @@ series must converge): its proposals are at the end, each with what it retires.
 | # | Prediction | Evidence | Grade |
 |---|---|---|---|
 | 1 | AARs exist for post-09-06 releases | tosijs (2 entries), tosijs-ui (5), tosijs-editor (3) have `reviews/AAR.md`; **schema, haltija, tjs-lang, tosijs-3d released without one** (1.10.x, 1.12.9, 0.13.12, 0.8.1) | **MEH** — works where adopted; transmission failed to half the fleet |
-| 2 | Round count drops to ≤2 under the development-mode norm | tosijs 1.11.0 reached **round 12** (plus 2 dx rounds) — worse than the 3–4 baseline | **BAD** — the diagnosis strengthened (snowfox corroboration, flat curves) but the prose norm did not bite |
+| 2 | Round count drops to ≤2 under the development-mode norm | tosijs 1.11.0 reached **round 12** (plus 2 dx rounds) — worse than the 3–4 baseline | **BAD** — the diagnosis strengthened (outside corroboration, flat curves) but the prose norm did not bite |
 | 3 | Tier 1 always-on actually runs | `tosijs/reviews/1.10.3-always-on.md` exists; the dx tier was also invented and run (found a blocker seven pre-minor rounds missed) | **GOOD** — and the tier system grew a tier from lived evidence |
 | 4 | Scoreboard stays accurate, zero hand-edits of fact cells | Tool ran repeatedly, caught real drift (editor 0.4.2, platform reset, publishes); kilpi added cleanly by another agent; no hand-edit incidents | **GOOD** |
 | 5 | release-doctor checks fire honestly | shipped-imports false-positived on day 2 (regex-in-string), was fixed same day *with a red run and positive control*, then scanned real repos clean | **GOOD** — the honesty machinery worked on its own tool |
@@ -29,7 +29,7 @@ it still doesn't self-enforce.
 Predictions 2 vs 3 tell one story: **structure transmitted, prose didn't.** The tier that
 exists as a workflow argument (`tier: "always-on"`, `tier: "dx"`) got used and paid;
 the norm that exists as paragraphs (remediate-in-development-mode) was ignored by the very
-repo whose waves inspired it, while an outside project (snowfox) independently confirmed
+repo whose waves inspired it, while an outside project (a closed-source app) independently confirmed
 the diagnosis. This is the promotion ladder's own claim, measured on the batch that stated
 it: the middle rung ("set up to work" as prose) underperforms the top rung every time.
 

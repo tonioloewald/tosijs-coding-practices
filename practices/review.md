@@ -188,15 +188,15 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   provenance. "Gates checked" shows a review ran; it is not evidence that security testing
   happened. Rest the claim on the standing tests and the release attestation, which run
   every release; a model review is one pass with a known false-negative rate. Commit the
-  record with the review report. — seen in: tjs-lang (board #3529), Snowfox (ISO 27001
-  A.8.29)
+  record with the review report. — seen in: tjs-lang (board #3529), a closed-source app
+  (ISO 27001 A.8.29)
 - **Tier 1 — always-on (`depth: fast`), any substantive change.** Its lenses are
   `TIERS['always-on']` in [the workflow](../tools/pre-release-review.workflow.js), the one
   place tier membership is written; blockers-only verification. Security's first gate is a fast exit,
   taken only when Tier 0's security surface says none, so it costs little where it has
   nothing to do; before, a patch that changed auth or input handling got no security pass unless it
   remediated an earlier finding. An ISO 27001 auditor reviewing a consumer's copy asked for
-  exactly this lens (seen in: Snowfox, annual ISO 27001 review). **Rights** rides along the
+  exactly this lens (seen in: a closed-source app's annual review). **Rights** rides along the
   same way: its first gate (does the diff bring in anything we did not make?) is a fast exit,
   and when it does not exit, an unrecorded licence is cheaper to fix before a release than
   after a takedown request. **Never keyed to the version letter** — two
@@ -343,7 +343,7 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   you should do about it.** — rule set by the owner
 
   **In particular it does not measure size, so "split it smaller" is not the lever it looks
-  like.** Measured across 30 merged PRs on snowfox-app, findings-per-kloc runs *inversely* to
+  like.** Measured across 30 merged PRs on a closed-source app, findings-per-kloc runs *inversely* to
   diff size: 66k-line and 42k-line PRs drew 0.12 and 0.31 findings/kloc, while 10k- and 2k-line
   PRs drew 4.0 and 4.8 — and a 198-line single-file PR still took six rounds. The big diffs
   were generated (schema emission); the churny ones were hand-written stateful logic.
@@ -351,7 +351,7 @@ mechanical; ecosystem + practices produced 0 blockers in 28 runs at ~24% of find
   warning for the other reflex explanation, *nit-class noise*: localization — the suspected
   culprit there — was 3 of ~104 findings, and the review's own author confirmed nearly every
   finding as a real defect. Check which before you reshape anything; both reflexes point away
-  from the remediation mode that is actually costing the rounds. — seen in: snowfox-app
+  from the remediation mode that is actually costing the rounds. — seen in: a closed-source app
 
 - **A BLOCK names the check that clears it, and the default clearance is not another
   review** (owner, 2026-10-07). Each blocker states what passing looks like: a test that
@@ -848,7 +848,7 @@ members listed. — seen in: tjs-lang (0.14.0, `guest-key-writes`)
 count** (`tools/review-cycle.ts` prints it before every review). Class-fixing decays — each sweep removes a population, so later rounds find less.
 Instance-fixing stays flat, because every round samples the same undrained pool. Flat yield by
 round three means stop fixing and go find the class; you are three rounds into a series that
-will not converge on its own. Measured on snowfox-app's Copilot loop (PR #1396): 41 findings
+will not converge on its own. Measured on a closed-source app's Copilot loop: 41 findings
 over 14 rounds in two days, yield `4 2 4 4 1 3 3 1 1 1 4 6 3 4` — round 12 the highest of the
 run — reducing to ~4 root causes (a key function that was not injective, 9 findings; a widened
 type whose readers were never swept, ~17; duplicated logic reported once per copy, 4 defects as
@@ -861,8 +861,8 @@ gh api "repos/OWNER/REPO/pulls/<PR>/comments?per_page=100" --paginate \
 
 Findings *per file* is the companion cut — the concentration usually is the class. Full data,
 including two rival explanations tested and rejected:
-`reviews/2026-09-16-round-yield-snowfox-app.md`.
-— seen in: tosijs-schema (v1.5.0 review), snowfox-app (Copilot review loop)
+`reviews/2026-09-16-round-yield-closed-source-app.md`.
+— seen in: tosijs-schema (v1.5.0 review), a closed-source app (Copilot review loop)
 
 **Where you deliberately enforce only a SUBSET, the fail-open fix has a third form beyond
 enforce-or-refuse: make the gap ENUMERABLE.** A boundary that supports a documented subset is
@@ -1186,7 +1186,7 @@ plausible-but-wrong results rather than errors:
 - Some agent "screenshots" are **schematic reconstructions, not pixel captures**. Fine for
   structure, useless for judging whether something looks right. Check which you are getting.
 
-— seen in: tosijs-product, snowfox-app
+— seen in: tosijs-product, a closed-source app
 
 ### 4. Documentation accuracy & up-to-dateness
 

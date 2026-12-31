@@ -219,7 +219,9 @@ EOF
   comments. Labels are nice but optional (`gh` errors on a label that doesn't exist); the
   body always works.
 - **Don't leak private context into a public issue.** `lukko` and `kith-email` are private;
-  most others are public. Describe the shape of the problem, not private code.
+  most others are public. Describe the shape of the problem, not private code. When a report
+  comes from someone else's closed-source app, leave out its name and its ticket and PR numbers:
+  what an issue says gets copied into docs, comments and practices.
 - One issue per problem. A grab-bag issue gets triaged into nothing.
 
 ## File even when you might be wrong

@@ -36,7 +36,8 @@ row, verify against the project and fix it; update the row's "As of" date whenev
 
 - An entry belongs here only if it is **durable, cross-project, actionable, and
   traceable**. Project-specific facts go in that project's own `CLAUDE.md`/`AGENTS.md`.
-- **Attribute every entry:** end with `— seen in: project-a, project-b`.
+- **Attribute every entry:** end with `— seen in: project-a, project-b`. Someone else's closed
+  code is `a closed-source app`: no name, ticket or PR number.
 - **Sharpen, don't stack:** if a new lesson overlaps an existing entry, improve that
   entry instead of adding a parallel one. Contradictions are bugs — resolve them.
 - **Grep for the parallel mention:** cross-cutting docs (`deployment.md`,

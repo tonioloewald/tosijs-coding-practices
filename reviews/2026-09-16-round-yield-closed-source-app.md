@@ -7,10 +7,10 @@ practice change it carries — read the *curve* of findings per round, not the c
 folded into [`practices/review.md`](../practices/review.md) as a sharpening of the existing
 class-sweep entry, not a new rule.
 
-Source: **snowfox-app** — a closed-source TypeScript monorepo, not in the scoreboard —
+Source: **a closed-source app** — a TypeScript monorepo, not in the scoreboard —
 reviewed by GitHub Copilot on pull requests rather than by the nine-lens gate on releases.
-Cited by PR number for traceability; no code or customer data reproduced here, and none of
-the durable content needs any.
+Its name and PR numbers are left out because it is closed source; no code or customer data is
+reproduced here, and none of the durable content needs any.
 
 ## Why it matters that this is a second project
 
@@ -26,14 +26,14 @@ review-side tuning to blame and the same pathology appeared anyway.
 
 ## The measurement
 
-PR #1396: 41 findings over 14 review rounds in two days, still open at the time of counting.
+One PR: 41 findings over 14 review rounds in two days, still open at the time of counting.
 Findings per round, in order:
 
 ```
 4  2  4  4  1  3  3  1  1  1  4  6  3  4
 ```
 
-PR #1392, same project: 39 findings over 11 rounds — `2 3 3 4 7 3 2 1 2 2 1`.
+A second PR, same project: 39 findings over 11 rounds — `2 3 3 4 7 3 2 1 2 2 1`.
 
 Both are **flat**; both peak late (round 12 and round 5). This is the readable form of "each
 wave finds one more member of the same class." A converging series decays because each sweep
@@ -72,7 +72,7 @@ Both are the reflex reads, and neither survives the numbers. Detail folded into
   (0.12 at 66k lines; 4.8 at 2k lines; six rounds on a 198-line single-file PR).
 - **"It's nit-class noise."** Localization — the suspected culprit — was 3 of ~104 findings
   across nine PRs, and the author confirmed nearly every finding as a genuine defect. (On
-  #1396 it reached 6 of 41, but only because that PR reworked a settings UI; it is a local
+  the first PR it reached 6 of 41, but only because that PR reworked a settings UI; it is a local
   cluster, not a systemic tax. And the findings were real: editing a display string to fix
   its punctuation silently orphans the existing translation.)
 
