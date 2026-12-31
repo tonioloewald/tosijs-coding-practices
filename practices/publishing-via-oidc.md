@@ -122,7 +122,12 @@ which this one does, so read it as already satisfied rather than as outstanding 
 
 - [`templates/publish.yml`](../templates/publish.yml): copy it as `.github/workflows/publish.yml`.
 - [`tools/publish-smoke.ts`](../tools/publish-smoke.ts): a generic consumer smoke test for repos
-  without their own. A repo's own `test-consumer` script takes precedence.
+  without their own. A repo's own `test-consumer` script takes precedence. Its typecheck fails on
+  errors in the package's own types; errors entirely inside ANOTHER package's `.d.ts` (a peer's:
+  Babylon 9.40's WebGPU types) are reported, as a warning and in the run summary, and don't fail
+  the release (owner, 2026-12-31). One of ours (its `repository` is under
+  github.com/tonioloewald) is named as ours: **file it on that project's board before the
+  release goes on**. Anyone else's is reported upstream if it isn't already.
 - [`tools/attest.ts`](../tools/attest.ts): **local test attestation** for suites that should
   not run in CI (tjs-lang's are LLM-backed and heavy). After the release commit and the build,
   run it on a clean tree. It runs the repo's declared lanes, then writes

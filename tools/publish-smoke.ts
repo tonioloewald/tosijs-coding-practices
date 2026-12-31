@@ -26,9 +26,10 @@
  */
 
 import { $ } from 'bun'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { basename, join, resolve } from 'path'
+import { isOurs, repoName, sortTscErrors } from './tsc-errors'
 
 const tarballArg = process.argv[2]
 if (!tarballArg || !existsSync(tarballArg)) {
@@ -53,6 +54,8 @@ if (pkg.scripts?.['test-consumer']) {
 }
 
 const failures: string[] = []
+/** Problems that are reported, not failed on: another package's types (tsc-errors.ts). */
+const warnings: string[] = []
 const work = mkdtempSync(join(tmpdir(), 'publish-smoke-'))
 try {
   writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'smoke', private: true, type: 'module' }))
@@ -104,17 +107,55 @@ try {
         join(work, 'smoke.ts'),
         typed.map((e, i) => `import type * as m${i} from '${e.spec}'\nexport type T${i} = typeof m${i}\n`).join('')
       )
-      const tsc = await $`npx tsc --noEmit --strict --skipLibCheck false --module esnext --moduleResolution bundler --target es2022 --lib es2022,dom,dom.iterable smoke.ts`
+      const tsc = await $`npx tsc --noEmit --pretty false --strict --skipLibCheck false --module esnext --moduleResolution bundler --target es2022 --lib es2022,dom,dom.iterable smoke.ts`
         .cwd(work).nothrow().quiet()
-      if (tsc.exitCode !== 0) failures.push(`the package's types do not compile for a consumer (skipLibCheck off):\n${tsc.stdout.toString().trim().split('\n').slice(0, 15).join('\n')}`)
+      if (tsc.exitCode !== 0) {
+        // Errors inside ANOTHER package's .d.ts are reported, not failed on (tsc-errors.ts says
+        // why); the package's own still fail, as does anything that can't be attributed.
+        const out = `${tsc.stdout.toString()}\n${tsc.stderr.toString()}`
+        const { own, others } = sortTscErrors(out, pkg.name)
+        for (const [name, lines] of others) {
+          let version = '?'
+          let repository: unknown
+          try {
+            const theirs = JSON.parse(readFileSync(join(work, 'node_modules', name, 'package.json'), 'utf8'))
+            version = theirs.version ?? '?'
+            repository = theirs.repository
+          } catch {}
+          const ours = isOurs(repository)
+          const first = lines.find((l) => l.includes(': error TS')) ?? lines[0]!
+          const message =
+            `${name}@${version}'s own types do not compile for a consumer (skipLibCheck off): ` +
+            `${lines.filter((l) => l.includes(': error TS')).length} error(s) in its .d.ts, e.g. ${first.trim().replace(/\.$/, '')}. ` +
+            `Not ${pkg.name}'s to fix, so it does not fail this release. ` +
+            (ours
+              ? `${name} is OURS (${repoName(repository)}): file it on its board before this release goes on.`
+              : `It is ${repoName(repository)}'s: report it there if it isn't already.`)
+          warnings.push(message)
+          console.log(`::warning title=${name} types (not ${pkg.name}'s)::${message}`)
+        }
+        if (own.length)
+          failures.push(`the package's types do not compile for a consumer (skipLibCheck off):\n${own.slice(0, 15).join('\n')}`)
+      }
     }
   }
 } finally {
   rmSync(work, { recursive: true, force: true })
 }
 
+// The run summary carries the warnings too, where whoever runs the release reads it.
+if (warnings.length && process.env.GITHUB_STEP_SUMMARY) {
+  appendFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    `### ⚠️ Consumer typecheck: another package's types\n\n${warnings.map((w) => `- ${w}`).join('\n')}\n\n`
+  )
+}
+for (const w of warnings) console.log(`⚠️ ${w}`)
 if (failures.length) {
   for (const f of failures) console.error(`❌ ${f}`)
   process.exit(1)
 }
-console.log(`✅ ${basename(tarball)} installs and holds up for a consumer`)
+console.log(
+  `✅ ${basename(tarball)} installs and holds up for a consumer` +
+    (warnings.length ? ` (${warnings.length} warning(s) about other packages' types, above)` : '')
+)
